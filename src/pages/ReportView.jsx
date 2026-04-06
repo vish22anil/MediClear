@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import {
   Calendar,
   Globe,
   FileText,
+  AlertTriangle,
 } from "lucide-react";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
@@ -19,6 +20,12 @@ import FindingsList from "../components/results/FindingsList";
 import RecommendationsList from "../components/results/RecommendationsList";
 import DisclaimerBanner from "../components/results/DisclaimerBanner";
 
+import { useLanguage } from "@/contexts/LanguageContext";
+import { translateReportStructure } from "@/lib/translationClient";
+import { calculateOverallSeverity, generateRecommendations } from "@/utils/recommendationEngine";
+import { exportReportToPDF, exportReportToJSON } from "@/utils/exportUtils";
+import { AccessibilityControls } from "@/components/ui/AccessibilityControls";
+
 const REPORT_TYPE_LABELS = {
   lab_results: "Lab Results",
   prescription: "Prescription",
@@ -26,6 +33,7 @@ const REPORT_TYPE_LABELS = {
   radiology: "Radiology",
   pathology: "Pathology",
   other: "Medical Report",
+  general_report: "Medical Report",
 };
 
 const LANGUAGE_LABELS = {
@@ -37,22 +45,40 @@ const LANGUAGE_LABELS = {
   zh: "中文",
   pt: "Português",
   de: "Deutsch",
+  te: "తెలుగు",
+  ta: "தமிழ்",
+  kn: "ಕನ್ನಡ",
+  ml: "മലയാളം",
+  mr: "मराठी",
+  bn: "বাংলা",
+  gu: "ગુજરાતી",
+  pa: "ਪੰਜਾਬੀ",
 };
 
 export default function ReportView() {
   const navigate = useNavigate();
+  const { language: targetLanguage } = useLanguage();
 
   const reportId = window.location.pathname.split("/report/")[1];
 
   const { data: report, isLoading } = useQuery({
-    queryKey: ["report", reportId],
+    queryKey: ["report", reportId, targetLanguage],
     queryFn: async () => {
       const storedReports =
         JSON.parse(localStorage.getItem("reports")) || [];
 
-      return storedReports.find(
-        (r) => r.id === reportId
-      );
+      let r = storedReports.find((r) => r.id === reportId);
+      if (!r) return null;
+
+      // Enhance with generated severity and recommendations if missing
+      r.severity = r.severity || calculateOverallSeverity(r.key_findings, r.key_terms);
+      if (!r.recommendations || r.recommendations.length < 2) {
+        const generated = generateRecommendations(r.key_findings || [], r.severity);
+        r.recommendations = [...new Set([...(r.recommendations || []), ...generated])];
+      }
+
+      // Dynamically translate to selected language
+      return await translateReportStructure(r, targetLanguage);
     },
     enabled: !!reportId,
   });
@@ -115,13 +141,24 @@ export default function ReportView() {
                   "Report"}
               </Badge>
 
-              <span className="flex items-center gap-1 text-xs text-muted-foreground">
+              <Badge 
+                variant="outline" 
+                className={`text-xs capitalize ${
+                  report.severity === 'critical' ? 'text-destructive border-destructive' :
+                  report.severity === 'warning' ? 'text-yellow-500 border-yellow-500 bg-yellow-50 dark:bg-yellow-500/10' :
+                  'text-green-500 border-green-500 bg-green-50 dark:bg-green-500/10'
+                }`}
+              >
+                {report.severity === 'critical' && <AlertTriangle className="w-3 h-3 mr-1" />}
+                {report.severity || "Normal"} Severity
+              </Badge>
+
+              <span className="flex items-center gap-1 text-xs text-muted-foreground ml-2">
                 <Globe className="w-3 h-3" />
-                {LANGUAGE_LABELS[report.language] ||
-                  report.language}
+                {LANGUAGE_LABELS[targetLanguage] || targetLanguage}
               </span>
 
-              <span className="flex items-center gap-1 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1 text-xs text-muted-foreground ml-2">
                 <Calendar className="w-3 h-3" />
                 {format(
                   new Date(report.created_date),
@@ -131,18 +168,28 @@ export default function ReportView() {
             </div>
           </div>
 
-          {report.original_file_url && (
-            <a
-              href={report.original_file_url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button variant="outline" size="sm">
-                <Download className="w-4 h-4 mr-1" />
-                Original
-              </Button>
-            </a>
-          )}
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => exportReportToPDF("report-content", `${report.id}-summary.pdf`)}>
+              <Download className="w-4 h-4 mr-1" />
+              PDF
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => exportReportToJSON(report, `${report.id}.json`)}>
+              <Download className="w-4 h-4 mr-1" />
+              JSON
+            </Button>
+            {report.original_file_url && (
+              <a
+                href={report.original_file_url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button variant="outline" size="sm">
+                  <Download className="w-4 h-4 mr-1" />
+                  Original
+                </Button>
+              </a>
+            )}
+          </div>
         </div>
       </motion.div>
 
@@ -152,6 +199,7 @@ export default function ReportView() {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.15 }}
         className="space-y-6"
+        id="report-content"
       >
         <DisclaimerBanner />
 
@@ -165,6 +213,8 @@ export default function ReportView() {
           recommendations={report.recommendations}
         />
       </motion.div>
+      
+      <AccessibilityControls textToRead={report.simplified_summary} />
     </div>
   );
 }

@@ -9,6 +9,25 @@ import TextInput from "../components/upload/TextInput";
 import LanguageSelector from "../components/upload/LanguageSelector";
 import ProcessingState from "../components/upload/ProcessingState";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import DOMPurify from 'dompurify';
+import { detectReportType } from '../utils/reportTypeDetector';
+import { GoogleGenerativeAI } from "@google/generative-ai";
+
+const fileToGenerativePart = async (file) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      resolve({
+        inlineData: {
+          data: typeof reader.result === 'string' ? reader.result.split(',')[1] : '',
+          mimeType: file.type
+        }
+      });
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+};
 
 export default function Home() {
   const navigate = useNavigate();
@@ -27,64 +46,138 @@ export default function Home() {
 
   const handleAnalyze = async () => {
     setIsProcessing(true);
+    setProcessingStep(1);
 
-    // Simulated processing animation
-    setTimeout(() => setProcessingStep(1), 800);
-    setTimeout(() => setProcessingStep(2), 1600);
+    try {
+      // Check both standard Vite env and any fallback
+      const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+      
+      if (!apiKey) {
+        alert("Live AI Error: Please ensure VITE_GEMINI_API_KEY is defined in your .env file and RESTART your terminal (npm run dev).");
+        setIsProcessing(false);
+        return;
+      }
 
-    setTimeout(() => {
+      setProcessingStep(2);
+
+      // Hardcode explicitly to Gemini 2.5 Flash, which has generous free tier limits on new API keys
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+      // Map language code to full name for the AI prompt
+      const languageMap = {
+        'en': 'English', 'hi': 'Hindi', 'te': 'Telugu', 'ta': 'Tamil', 
+        'kn': 'Kannada', 'ml': 'Malayalam', 'mr': 'Marathi', 
+        'bn': 'Bengali', 'gu': 'Gujarati', 'pa': 'Punjabi'
+      };
+      const targetLangName = languageMap[language] || 'English';
+
+      // Set up a highly optimized system prompt for handwritten prescriptions
+      let contents = [];
+      const systemPrompt = `You are a friendly, empathetic expert pharmacist and medical AI. Your job is to read complex medical documents (especially highly illegible handwritten Indian doctor prescriptions or lab reports) and translate them so a regular person can easily understand them.
+Carefully analyze the image. If it is a prescription, you must confidently read the doctor's handwriting and extract ALL medications, exact dosages, frequencies, and durations.
+
+CRITICAL INSTRUCTION 1: You MUST translate every medical term into extremely simple, everyday language. Imagine you are explaining this to a 10-year-old child.
+CRITICAL INSTRUCTION 2: You MUST format all the explanatory text (summary, explanations, terms, recommendations) completely in ${targetLangName}. The JSON keys must remain in English, but the VALUES must be written in ${targetLangName}.
+CRITICAL INSTRUCTION 3: For PRESCRIPTIONS, in the "key_terms" list, the "term" MUST be formatted clearly as "Medicine Name - Dosage (Frequency)". For example: "Paracetamol - 500mg (1-0-1 After Meals)". The "simple_explanation" MUST clearly explain what the medicine is for and exactly how/when to take it in plain language.
+CRITICAL INSTRUCTION 4: The "recommendations" array MUST contain Fast Recovery Tips. Give the user the best, safest actionable advice on how to recover faster and feel better, based strictly on their diagnosis/document. 
+
+Return ONLY a strictly valid JSON object. Do NOT wrap the JSON in markdown blocks (no \`\`\`json). Use this EXACT schema:
+{
+  "report_type": "prescription",
+  "simplified_summary": "A warm, comforting 2-sentence summary of the overall document, written at a 5th-grade reading level.",
+  "key_terms": [
+    {
+      "term": "Medicine Name - Dosage (Frequency) OR Name of test", 
+      "original_context": "The exact handwritten text from the prescription (e.g., 'T. Pcm 500 bid x 5d')", 
+      "simple_explanation": "Explain this medicine or test. For medicines, explicitly state HOW, WHEN, and for HOW LONG to take it (e.g., 'Take 1 tablet in morning and 1 at night after food for 5 days. This is for your fever.'). NEVER use medical jargon here.", 
+      "severity": "normal"
+    }
+  ],
+  "key_findings": [
+    {
+      "finding": "Main clinical observation or diagnosis (e.g., Viral Fever)", 
+      "explanation": "Explain what this finding means for the person's body in simple, everyday language.", 
+      "status": "warning"
+    }
+  ],
+  "recommendations": ["A fast recovery tip (e.g., 'Rest completely and drink warm liquids so your body can heal faster.')", "Another fast recovery tip"]
+}
+Only use "normal", "attention", or "urgent" for severity and status. If handwriting is completely unreadable, make your best professional guess based on context but add a gentle note warning the user to verify with a pharmacist.`;
+
+      if (uploadMode === "file" && file) {
+        const imagePart = await fileToGenerativePart(file);
+        contents = [
+          {
+            role: "user",
+            parts: [
+              { text: systemPrompt },
+              { inline_data: imagePart.inlineData }
+            ]
+          }
+        ];
+      } else {
+        contents = [
+          {
+            role: "user",
+            parts: [
+              { text: systemPrompt },
+              { text: DOMPurify.sanitize(pastedText) }
+            ]
+          }
+        ];
+      }
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents })
+      });
+
+      const data = await response.json();
+      
+      if (!response.ok) {
+          throw new Error(data.error?.message || "Unknown Google API Error");
+      }
+
+      if (!data.candidates || !data.candidates[0]) {
+          throw new Error("AI did not return any results. Please try a clearer image.");
+      }
+
+      let textResponse = data.candidates[0].content.parts[0].text;
+      
+      // Bulletproof JSON extraction: find first { and last }
+      const firstBrace = textResponse.indexOf('{');
+      const lastBrace = textResponse.lastIndexOf('}');
+      
+      if (firstBrace !== -1 && lastBrace !== -1) {
+          textResponse = textResponse.slice(firstBrace, lastBrace + 1);
+      } else {
+          throw new Error("AI failed to format the medical data. Please try again.");
+      }
+
+      const aiData = JSON.parse(textResponse);
       const reportId = Date.now().toString();
-
+      
       const newReport = {
         id: reportId,
         title: "Medical Report Analysis",
-        report_type: "lab_results",
         language,
         created_date: new Date().toISOString(),
-
-        simplified_summary:
-          "This is a demo simplified explanation of your medical report. In production this would be generated using AI.",
-
-        key_terms: [
-          {
-            term: "Hemoglobin",
-            original_context: "Hb 12.1 g/dL",
-            simple_explanation:
-              "Hemoglobin carries oxygen in your blood. Your level is within normal range.",
-            severity: "normal",
-          },
-        ],
-
-        key_findings: [
-          {
-            finding: "Blood count normal",
-            explanation:
-              "Your blood count levels appear healthy based on the report.",
-            status: "normal",
-          },
-        ],
-
-        recommendations: [
-          "Maintain a balanced diet",
-          "Stay hydrated",
-          "Consult doctor if symptoms persist",
-        ],
+        ...aiData
       };
 
-      const existingReports =
-        JSON.parse(localStorage.getItem("reports")) || [];
-
+      const existingReports = JSON.parse(localStorage.getItem("reports")) || [];
       existingReports.unshift(newReport);
-
-      localStorage.setItem(
-        "reports",
-        JSON.stringify(existingReports)
-      );
+      localStorage.setItem("reports", JSON.stringify(existingReports));
 
       setIsProcessing(false);
-
       navigate(`/report/${reportId}`);
-    }, 2400);
+
+    } catch (err) {
+      console.error("AI Extraction failed:", err);
+      alert("Extraction Error: " + err.message);
+      setIsProcessing(false);
+    }
   };
 
   if (isProcessing) {

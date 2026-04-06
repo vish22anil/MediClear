@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FileText, Calendar, ArrowRight, Inbox, Trash2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FileText, Calendar, ArrowRight, Inbox, Trash2, Search, Filter } from "lucide-react";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -15,12 +17,21 @@ const REPORT_TYPE_LABELS = {
   radiology: "Radiology",
   pathology: "Pathology",
   other: "Report",
+  general_report: "Report",
 };
 
 const LANGUAGE_LABELS = {
-  en: "🇬🇧",
-  es: "🇪🇸",
-  hi: "🇮🇳",
+  en: "🇬🇧 English",
+  es: "🇪🇸 Español",
+  hi: "🇮🇳 Hindi",
+  te: "🇮🇳 Telugu",
+  ta: "🇮🇳 Tamil",
+  kn: "🇮🇳 Kannada",
+  ml: "🇮🇳 Malayalam",
+  mr: "🇮🇳 Marathi",
+  bn: "🇮🇳 Bengali",
+  gu: "🇮🇳 Gujarati",
+  pa: "🇮🇳 Punjabi",
   ar: "🇸🇦",
   fr: "🇫🇷",
   zh: "🇨🇳",
@@ -30,8 +41,9 @@ const LANGUAGE_LABELS = {
 
 export default function History() {
   const queryClient = useQueryClient();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterType, setFilterType] = useState("all");
 
-  // Replace Base44 API with localStorage mock (demo-safe)
   const { data: reports = [], isLoading } = useQuery({
     queryKey: ["reports"],
     queryFn: async () => {
@@ -59,29 +71,61 @@ export default function History() {
     );
   }
 
+  const filteredReports = reports.filter(r => {
+    const matchesSearch = r.title?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                          r.id?.includes(searchQuery);
+    const matchesType = filterType === "all" || r.report_type === filterType;
+    return matchesSearch && matchesType;
+  });
+
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-foreground">
-          Report History
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Your previously analyzed medical reports
-        </p>
+      <div className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">
+            Report History
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Your previously analyzed medical reports
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
+            <Input 
+              placeholder="Search reports..." 
+              className="pl-9 w-full md:w-[200px]"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          <Select value={filterType} onValueChange={setFilterType}>
+            <SelectTrigger className="w-[140px]">
+              <SelectValue placeholder="All types" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All types</SelectItem>
+              <SelectItem value="lab_results">Lab Results</SelectItem>
+              <SelectItem value="prescription">Prescriptions</SelectItem>
+              <SelectItem value="radiology">Radiology</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
-      {reports.length === 0 ? (
+      {filteredReports.length === 0 ? (
         <div className="text-center py-20">
           <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4">
             <Inbox className="w-8 h-8 text-muted-foreground" />
           </div>
 
           <h3 className="text-lg font-medium text-foreground mb-2">
-            No reports yet
+            No reports found
           </h3>
 
           <p className="text-sm text-muted-foreground mb-6">
-            Upload your first medical report to get started.
+            Upload your first medical report or adjust your search filters.
           </p>
 
           <Link to="/">
@@ -93,7 +137,7 @@ export default function History() {
         </div>
       ) : (
         <div className="space-y-3">
-          {reports.map((report, index) => (
+          {filteredReports.map((report, index) => (
             <motion.div
               key={report.id}
               initial={{ opacity: 0, y: 10 }}
@@ -110,18 +154,25 @@ export default function History() {
                       {report.title}
                     </Link>
 
-                    <div className="flex gap-2 mt-1 text-xs text-muted-foreground">
+                    <div className="flex flex-wrap gap-2 mt-1 text-xs text-muted-foreground">
                       <Badge variant="secondary">
                         {REPORT_TYPE_LABELS[
                           report.report_type
                         ] || "Report"}
                       </Badge>
 
-                      <span>
-                        {LANGUAGE_LABELS[report.language]}
-                      </span>
+                      <Badge variant="outline" className="border-border">
+                        {LANGUAGE_LABELS[report.language] || report.language}
+                      </Badge>
 
-                      <span>
+                      <Badge variant="outline" className={`border-border ${
+                        report.severity === 'critical' ? 'text-destructive border-red-200' :
+                        report.severity === 'warning' ? 'text-yellow-600 border-yellow-200' : ''
+                      }`}>
+                         Severity: {report.severity || 'Normal'}
+                      </Badge>
+
+                      <span className="flex items-center ml-1">
                         {format(
                           new Date(report.created_date),
                           "MMM d, yyyy"
@@ -134,7 +185,8 @@ export default function History() {
                     onClick={() =>
                       deleteMutation.mutate(report.id)
                     }
-                    className="text-muted-foreground hover:text-destructive"
+                    className="text-muted-foreground px-2 py-2 rounded-md hover:bg-destructive/10 hover:text-destructive transition-colors ml-4"
+                    title="Delete Report"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

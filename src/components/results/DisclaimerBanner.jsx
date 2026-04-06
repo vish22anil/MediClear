@@ -9,7 +9,7 @@ export default function DisclaimerBanner() {
         <p className="text-sm font-medium text-yellow-700">Medical Disclaimer</p>
         <p className="text-xs text-yellow-600/80 mt-1">
           This simplified explanation is for educational purposes only and does not replace professional medical advice. 
-          Always consult your healthcare provider for proper diagnosis and treatment.
+          Please consult a pharmacist or your healthcare provider for confirmation on what is safe and appropriate for you.
         </p>
       </div>
     </div>
