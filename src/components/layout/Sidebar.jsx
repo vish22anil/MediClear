@@ -1,13 +1,15 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Heart, History, Home } from 'lucide-react';
+import { Heart, History, Home, LogIn } from 'lucide-react';
+import { useTranslation } from '../../hooks/useTranslation';
 
 export function Sidebar() {
   const location = useLocation();
+  const { t } = useTranslation();
   
   const links = [
-    { path: '/', label: 'Home', icon: Home },
-    { path: '/history', label: 'History', icon: History },
+    { path: '/', label: t('home_link'), icon: Home },
+    { path: '/history', label: t('history_link'), icon: History },
   ];
 
   return (
@@ -43,6 +45,20 @@ export function Sidebar() {
         })}
       </nav>
       
+      <div className="p-4 border-t border-border mt-auto">
+        <Link 
+          to="/login"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-foreground bg-primary/5 hover:bg-primary/10 border border-transparent hover:border-primary/20 transition-all shadow-sm"
+        >
+          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+            <LogIn className="w-4 h-4 text-primary" />
+          </div>
+          <div className="flex flex-col">
+            <span className="font-semibold text-sm">Account</span>
+            <span className="text-xs text-muted-foreground">Sign In / Register</span>
+          </div>
+        </Link>
+      </div>
 
     </aside>
   );

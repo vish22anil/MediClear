@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowRight, ShieldCheck, Languages, Zap, Heart } from "lucide-react";
@@ -12,6 +12,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DOMPurify from 'dompurify';
 import { detectReportType } from '../utils/reportTypeDetector';
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from '../hooks/useTranslation';
 
 const fileToGenerativePart = async (file) => {
   return new Promise((resolve, reject) => {
@@ -31,10 +33,14 @@ const fileToGenerativePart = async (file) => {
 
 export default function Home() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [file, setFile] = useState(null);
   const [pastedText, setPastedText] = useState("");
-  const [language, setLanguage] = useState("en");
+  const { language, setLanguage } = useLanguage();
+  const { t } = useTranslation();
+  
+  const hasSelectedLanguage = searchParams.get('step') === 'upload';
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingStep, setProcessingStep] = useState(0);
@@ -49,7 +55,6 @@ export default function Home() {
     setProcessingStep(1);
 
     try {
-      // Check both standard Vite env and any fallback
       const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
       
       if (!apiKey) {
@@ -60,10 +65,8 @@ export default function Home() {
 
       setProcessingStep(2);
 
-      // Hardcode explicitly to Gemini 2.5 Flash, which has generous free tier limits on new API keys
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
-      // Map language code to full name for the AI prompt
       const languageMap = {
         'en': 'English', 'hi': 'Hindi', 'te': 'Telugu', 'ta': 'Tamil', 
         'kn': 'Kannada', 'ml': 'Malayalam', 'mr': 'Marathi', 
@@ -71,7 +74,6 @@ export default function Home() {
       };
       const targetLangName = languageMap[language] || 'English';
 
-      // Set up a highly optimized system prompt for handwritten prescriptions
       let contents = [];
       const systemPrompt = `You are a friendly, empathetic expert pharmacist and medical AI. Your job is to read complex medical documents (especially highly illegible handwritten Indian doctor prescriptions or lab reports) and translate them so a regular person can easily understand them.
 Carefully analyze the image. If it is a prescription, you must confidently read the doctor's handwriting and extract ALL medications, exact dosages, frequencies, and durations.
@@ -145,7 +147,6 @@ Only use "normal", "attention", or "urgent" for severity and status. If handwrit
 
       let textResponse = data.candidates[0].content.parts[0].text;
       
-      // Bulletproof JSON extraction: find first { and last }
       const firstBrace = textResponse.indexOf('{');
       const lastBrace = textResponse.lastIndexOf('}');
       
@@ -175,7 +176,7 @@ Only use "normal", "attention", or "urgent" for severity and status. If handwrit
 
     } catch (err) {
       console.error("AI Extraction failed:", err);
-      alert("Extraction Error: " + err.message);
+      // Suppressed alert to prevent blocking UI on high demand errors
       setIsProcessing(false);
     }
   };
@@ -188,6 +189,56 @@ Only use "normal", "attention", or "urgent" for severity and status. If handwrit
     );
   }
 
+  if (!hasSelectedLanguage) {
+    return (
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-20 text-center">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-4">
+            {t('welcome')} <span className="text-primary">MediClear</span>
+          </h1>
+          <p className="text-lg text-muted-foreground mb-2">
+            {t('select_language')}
+          </p>
+          <p className="text-sm text-muted-foreground mb-10">
+            {t('sub_select_language')}
+          </p>
+        </motion.div>
+        
+        <motion.div 
+          initial={{ opacity: 0 }} 
+          animate={{ opacity: 1 }} 
+          transition={{ delay: 0.1 }}
+          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 max-w-4xl mx-auto"
+        >
+          {[
+            { code: 'en', label: 'English', flag: '🇬🇧' },
+            { code: 'hi', label: 'हिन्दी', flag: '🇮🇳' },
+            { code: 'te', label: 'తెలుగు', flag: '🇮🇳' },
+            { code: 'ta', label: 'தமிழ்', flag: '🇮🇳' },
+            { code: 'kn', label: 'ಕನ್ನಡ', flag: '🇮🇳' },
+            { code: 'ml', label: 'മലയാളം', flag: '🇮🇳' },
+            { code: 'mr', label: 'मराठी', flag: '🇮🇳' },
+            { code: 'bn', label: 'বাংলা', flag: '🇮🇳' },
+            { code: 'gu', label: 'ગુજરાતી', flag: '🇮🇳' },
+            { code: 'pa', label: 'ਪੰਜਾਬੀ', flag: '🇮🇳' },
+          ].map(lang => (
+            <button
+              key={lang.code}
+              onClick={() => {
+                setLanguage(lang.code);
+                setSearchParams({ step: 'upload' });
+              }}
+              className="flex flex-col items-center justify-center p-4 rounded-xl border border-border hover:border-primary hover:bg-primary/5 hover:scale-105 transition-all shadow-sm bg-card"
+            >
+              <span className="text-4xl mb-2">{lang.flag}</span>
+              <span className="text-base font-semibold">{lang.label}</span>
+            </button>
+          ))}
+        </motion.div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6">
       <section className="py-12 sm:py-20 text-center">
@@ -196,19 +247,18 @@ Only use "normal", "attention", or "urgent" for severity and status. If handwrit
           animate={{ opacity: 1, y: 0 }}
         >
           <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-primary/10 rounded-full text-sm font-medium text-primary mb-6">
-            <Heart className="w-3.5 h-3.5" />
-            AI-Powered Medical Report Simplifier
+            <Heart className="w-4 h-4" />
+            {t('ai_powered')}
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-bold text-foreground mb-4">
-            Understand Your
+          <h1 className="text-3xl sm:text-5xl font-bold text-foreground mb-4 leading-tight">
+            {t('understand_reports')}
             <br />
-            <span className="text-primary">Medical Reports</span>
+            <span className="text-primary">{t('medical_reports')}</span>
           </h1>
 
-          <p className="text-muted-foreground max-w-lg mx-auto mb-10">
-            Upload your lab results, prescriptions, or discharge summaries and
-            get clear explanations instantly.
+          <p className="text-base sm:text-lg text-muted-foreground max-w-lg mx-auto mb-10">
+            {t('upload_desc')}
           </p>
         </motion.div>
 
@@ -216,29 +266,29 @@ Only use "normal", "attention", or "urgent" for severity and status. If handwrit
           {[
             {
               icon: Zap,
-              title: "Instant Analysis",
-              desc: "Get results in seconds",
+              title: t('instant_analysis'),
+              desc: t('instant_analysis_desc'),
             },
             {
               icon: Languages,
-              title: "8+ Languages",
-              desc: "Multilingual support",
+              title: t('multilingual'),
+              desc: t('multilingual_desc'),
             },
             {
               icon: ShieldCheck,
-              title: "Private & Secure",
-              desc: "Your data stays safe",
+              title: t('secure'),
+              desc: t('secure_desc'),
             },
           ].map((f, i) => (
             <div
               key={i}
-              className="flex flex-col items-center p-4 rounded-xl bg-card border"
+              className="flex flex-col items-center p-4 rounded-xl bg-card border shadow-sm"
             >
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-2">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
                 <f.icon className="w-5 h-5 text-primary" />
               </div>
 
-              <span className="text-sm font-medium">
+              <span className="text-sm font-semibold text-foreground mb-1">
                 {f.title}
               </span>
 
@@ -251,19 +301,19 @@ Only use "normal", "attention", or "urgent" for severity and status. If handwrit
       </section>
 
       <motion.section className="max-w-xl mx-auto pb-20">
-        <Card>
+        <Card className="border shadow-sm">
           <CardContent className="p-6 space-y-5">
             <Tabs
               value={uploadMode}
               onValueChange={setUploadMode}
             >
-              <TabsList className="w-full">
-                <TabsTrigger value="file" className="flex-1">
-                  Upload File
+              <TabsList className="w-full mb-4">
+                <TabsTrigger value="file" className="flex-1 text-sm">
+                  {t('upload_tab')}
                 </TabsTrigger>
 
-                <TabsTrigger value="text" className="flex-1">
-                  Paste Text
+                <TabsTrigger value="text" className="flex-1 text-sm">
+                  {t('paste_tab')}
                 </TabsTrigger>
               </TabsList>
 
@@ -291,9 +341,9 @@ Only use "normal", "attention", or "urgent" for severity and status. If handwrit
             <Button
               onClick={handleAnalyze}
               disabled={!canSubmit}
-              className="w-full h-12"
+              className="w-full h-12 text-base font-medium mt-2"
             >
-              Analyze Report
+              {t('analyze_btn')}
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           </CardContent>

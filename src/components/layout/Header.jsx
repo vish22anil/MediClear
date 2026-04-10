@@ -1,13 +1,15 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Heart, FileText, History, Home } from 'lucide-react';
+import { useTranslation } from '../../hooks/useTranslation';
 
 export default function Header() {
   const location = useLocation();
+  const { t } = useTranslation();
   
   const links = [
-    { path: '/', label: 'Home', icon: Home },
-    { path: '/history', label: 'History', icon: History },
+    { path: '/', label: t('home_link'), icon: Home },
+    { path: '/history', label: t('history_link'), icon: History },
   ];
 
   return (

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileText, Calendar, ArrowRight, Inbox, Trash2, Search, Filter } from "lucide-react";
+import { FileText, Calendar, ArrowRight, Inbox, Trash2, Search, Filter, MessageCircle } from "lucide-react";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -43,6 +43,13 @@ export default function History() {
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
   const [filterType, setFilterType] = useState("all");
+
+  const auraChats = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("aura_chat_history") || "[]");
+    } catch(e) { return []; }
+  })();
+  const hasAuraChats = auraChats.length > 1;
 
   const { data: reports = [], isLoading } = useQuery({
     queryKey: ["reports"],
@@ -114,7 +121,7 @@ export default function History() {
         </div>
       </div>
 
-      {filteredReports.length === 0 ? (
+      {filteredReports.length === 0 && (!hasAuraChats || filterType !== "all" || !!searchQuery) ? (
         <div className="text-center py-20">
           <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4">
             <Inbox className="w-8 h-8 text-muted-foreground" />
@@ -137,6 +144,29 @@ export default function History() {
         </div>
       ) : (
         <div className="space-y-3">
+          {hasAuraChats && filterType === "all" && !searchQuery && (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+              <Card className="border-primary/50 bg-primary/5 cursor-pointer hover:bg-primary/10 transition-colors" onClick={() => window.dispatchEvent(new Event('open-aura'))}>
+                <CardContent className="p-4 flex justify-between items-center">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0">
+                      <MessageCircle className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-sm text-foreground">Aura Assistant Logs</h4>
+                      <div className="flex flex-wrap gap-2 mt-1 text-xs text-muted-foreground">
+                        <Badge variant="outline" className="border-primary/30 text-primary">Chat History</Badge>
+                        <span className="flex items-center">{Math.floor(auraChats.length / 2)} interactions saved</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-muted-foreground pr-2">
+                     <ArrowRight className="w-5 h-5" />
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
           {filteredReports.map((report, index) => (
             <motion.div
               key={report.id}

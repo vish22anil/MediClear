@@ -11,6 +11,8 @@ import Home from "./pages/Home";
 import ReportView from "./pages/ReportView";
 import History from "./pages/History";
 
+import Login from "./pages/Login";
+
 function App() {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
@@ -18,6 +20,10 @@ function App() {
         <QueryClientProvider client={queryClientInstance}>
           <Router>
             <Routes>
+              {/* Standalone Pages */}
+              <Route path="/login" element={<Login />} />
+
+              {/* App Layout Pages */}
               <Route element={<AppLayout />}>
                 <Route path="/" element={<Home />} />
                 <Route path="/report/:id" element={<ReportView />} />
