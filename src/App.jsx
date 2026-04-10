@@ -7,7 +7,7 @@ import { LanguageProvider } from "./contexts/LanguageContext";
 
 import PageNotFound from "./lib/PageNotFound";
 import AppLayout from "./components/layout/AppLayout";
-import Home from "./pages/Home";
+import Home from "./pages/home";
 import ReportView from "./pages/ReportView";
 import History from "./pages/History";
 
