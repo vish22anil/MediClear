@@ -36,7 +36,7 @@ export function AccessibilityControls({ textToRead, language = 'en' }) {
   };
 
   return (
-    <div className="flex bg-card/80 backdrop-blur-md border border-border shadow-md rounded-2xl p-2 gap-2 fixed bottom-6 right-6 z-50">
+    <div className="flex bg-card/80 backdrop-blur-md border border-border shadow-md rounded-2xl p-2 gap-2 fixed bottom-6 right-24 z-40">
       <button 
         title="Toggle Screen Reader / Voice Over"
         onClick={toggleSpeech}
