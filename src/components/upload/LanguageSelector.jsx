@@ -3,16 +3,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Globe } from 'lucide-react';
 
 const LANGUAGES = [
-  { code: 'en', label: 'English', flag: '🇬🇧' },
-  { code: 'hi', label: 'हिन्दी (Hindi)', flag: '🇮🇳' },
-  { code: 'te', label: 'తెలుగు (Telugu)', flag: '🇮🇳' },
-  { code: 'ta', label: 'தமிழ் (Tamil)', flag: '🇮🇳' },
-  { code: 'kn', label: 'ಕನ್ನಡ (Kannada)', flag: '🇮🇳' },
-  { code: 'ml', label: 'മലയാളം (Malayalam)', flag: '🇮🇳' },
-  { code: 'mr', label: 'मराठी (Marathi)', flag: '🇮🇳' },
-  { code: 'bn', label: 'বাংলা (Bengali)', flag: '🇮🇳' },
-  { code: 'gu', label: 'ગુજરાતી (Gujarati)', flag: '🇮🇳' },
-  { code: 'pa', label: 'ਪੰਜਾਬੀ (Punjabi)', flag: '🇮🇳' },
+  { code: 'en', label: 'English' },
+  { code: 'hi', label: 'हिन्दी (Hindi)' },
+  { code: 'te', label: 'తెలుగు (Telugu)' },
+  { code: 'ta', label: 'தமிழ் (Tamil)' },
+  { code: 'kn', label: 'ಕನ್ನಡ (Kannada)' },
+  { code: 'ml', label: 'മലയാളം (Malayalam)' },
+  { code: 'mr', label: 'मराठी (Marathi)' },
+  { code: 'bn', label: 'বাংলা (Bengali)' },
+  { code: 'gu', label: 'ગુજરાતી (Gujarati)' },
+  { code: 'pa', label: 'ਪੰਜਾਬੀ (Punjabi)' },
 ];
 
 export default function LanguageSelector({ value, onChange }) {
@@ -31,7 +31,7 @@ export default function LanguageSelector({ value, onChange }) {
           <option value="" disabled>Select language</option>
           {LANGUAGES.map((lang) => (
             <option key={lang.code} value={lang.code}>
-              {lang.flag} {lang.label}
+              {lang.label}
             </option>
           ))}
         </select>

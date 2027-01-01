@@ -5,11 +5,12 @@ import { Type } from 'lucide-react';
 export default function TextInput({ value, onChange }) {
   return (
     <div className="space-y-2">
-      <label className="text-sm font-medium text-foreground flex items-center gap-2">
+      <label htmlFor="report-text" className="text-sm font-medium text-foreground flex items-center gap-2">
         <Type className="w-4 h-4 text-primary" />
-        Or paste report text
+        Paste report text
       </label>
       <Textarea
+        id="report-text"
         placeholder="Paste your medical report text here..."
         value={value}
         onChange={(e) => onChange(e.target.value)}

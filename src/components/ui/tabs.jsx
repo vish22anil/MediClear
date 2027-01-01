@@ -1,15 +1,25 @@
-export function Tabs({ children }) {
-  return <div>{children}</div>;
+import React from 'react';
+import * as TabsPrimitive from '@radix-ui/react-tabs';
+import { cn } from '@/lib/utils';
+
+export const Tabs = TabsPrimitive.Root;
+
+export function TabsList({ className, ...props }) {
+  return <TabsPrimitive.List className={cn('flex gap-1 rounded-xl bg-muted p-1', className)} {...props} />;
 }
 
-export function TabsList({ children }) {
-  return <div className="flex gap-2">{children}</div>;
+export function TabsTrigger({ className, ...props }) {
+  return (
+    <TabsPrimitive.Trigger
+      className={cn(
+        'rounded-lg px-3 py-2 font-medium text-muted-foreground transition-colors hover:text-foreground',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+        'data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm',
+        className
+      )}
+      {...props}
+    />
+  );
 }
 
-export function TabsTrigger({ children, ...props }) {
-  return <button {...props}>{children}</button>;
-}
-
-export function TabsContent({ children }) {
-  return <div>{children}</div>;
-}
+export const TabsContent = TabsPrimitive.Content;
