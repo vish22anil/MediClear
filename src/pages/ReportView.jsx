@@ -22,7 +22,8 @@ import DisclaimerBanner from "../components/results/DisclaimerBanner";
 
 import { useLanguage } from "@/contexts/LanguageContext";
 import { translateReportStructure } from "@/lib/translationClient";
-import { calculateOverallSeverity, generateRecommendations } from "@/utils/recommendationEngine";
+import { generateRecommendations } from "@/utils/recommendationEngine";
+import { SEVERITY_BADGES, SEVERITY_LABELS, overallSeverity } from "@/utils/severity";
 import { exportReportToPDF, exportReportToJSON } from "@/utils/exportUtils";
 import { AccessibilityControls } from "@/components/ui/AccessibilityControls";
 
@@ -71,10 +72,10 @@ export default function ReportView() {
       if (!r) return null;
 
       // Enhance with generated severity and recommendations if missing
-      r.severity = r.severity || calculateOverallSeverity(r.key_findings, r.key_terms);
-      if (!r.recommendations || r.recommendations.length < 2) {
+      r.severity = overallSeverity(r);
+      if (r.severity === 'urgent' || !r.recommendations || r.recommendations.length < 2) {
         const generated = generateRecommendations(r.key_findings || [], r.severity);
-        r.recommendations = [...new Set([...(r.recommendations || []), ...generated])];
+        r.recommendations = [...new Set([...generated, ...(r.recommendations || [])])];
       }
 
       // Dynamically translate to selected language
@@ -143,14 +144,10 @@ export default function ReportView() {
 
               <Badge 
                 variant="outline" 
-                className={`text-xs capitalize ${
-                  report.severity === 'critical' ? 'text-destructive border-destructive' :
-                  report.severity === 'warning' ? 'text-yellow-500 border-yellow-500 bg-yellow-50 dark:bg-yellow-500/10' :
-                  'text-green-500 border-green-500 bg-green-50 dark:bg-green-500/10'
-                }`}
+                className={`text-xs ${SEVERITY_BADGES[report.severity]}`}
               >
-                {report.severity === 'critical' && <AlertTriangle className="w-3 h-3 mr-1" />}
-                {report.severity || "Normal"} Severity
+                {report.severity === 'urgent' && <AlertTriangle className="w-3 h-3 mr-1" />}
+                {SEVERITY_LABELS[report.severity]}
               </Badge>
 
               <span className="flex items-center gap-1 text-xs text-muted-foreground ml-2">

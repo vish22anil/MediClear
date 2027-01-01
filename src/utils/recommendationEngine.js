@@ -2,17 +2,16 @@ export function generateRecommendations(findings, severityLevel) {
   const recommendations = [];
 
   // Severity-based recommendations
-  if (severityLevel === 'critical') {
-    recommendations.push("⚠️ Seek immediate medical attention or visit an emergency room.");
-    recommendations.push("Do not ignore these critical findings.");
-  } else if (severityLevel === 'warning') {
-    recommendations.push("Schedule a consultation with your primary care physician soon.");
-    recommendations.push("Consider repeating the test in 2-4 weeks to monitor changes.");
+  if (severityLevel === 'urgent') {
+    recommendations.push("Get medical help today. Call your doctor or go to the nearest hospital.");
+  } else if (severityLevel === 'attention') {
+    recommendations.push("Book a visit with your doctor soon and take this report with you.");
+    recommendations.push("Ask your doctor if the test should be repeated.");
   }
 
   // Findings-based recommendations (basic heuristics)
   findings.forEach(finding => {
-    const text = finding.finding.toLowerCase();
+    const text = (finding.finding || '').toLowerCase();
     
     if (text.includes("sugar") || text.includes("glucose") || text.includes("hba1c")) {
       recommendations.push("Maintain a low glycemic index diet and exercise regularly.");
@@ -39,19 +38,4 @@ export function generateRecommendations(findings, severityLevel) {
 
   // Deduplicate recommendations
   return [...new Set(recommendations)];
-}
-
-export function calculateOverallSeverity(findings, keyTerms) {
-  // Rough heuristic: if any finding is critical, overall is critical
-  // If any is warning, overall is warning. Else normal.
-  
-  const allSeverities = [
-    ...(findings || []).map(f => f.status || 'normal'),
-    ...(keyTerms || []).map(k => k.severity || 'normal')
-  ];
-  
-  if (allSeverities.includes('critical')) return 'critical';
-  if (allSeverities.includes('warning') || allSeverities.includes('abnormal')) return 'warning';
-  
-  return 'normal';
 }

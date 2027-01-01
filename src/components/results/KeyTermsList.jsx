@@ -3,12 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BookOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
-
-const severityConfig = {
-  normal: { label: 'Normal', className: 'bg-accent/10 text-accent border-accent/20' },
-  attention: { label: 'Needs Attention', className: 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20' },
-  urgent: { label: 'Urgent', className: 'bg-destructive/10 text-destructive border-destructive/20' },
-};
+import { SEVERITY_BADGES, SEVERITY_LABELS, normalizeSeverity } from '@/utils/severity';
 
 export default function KeyTermsList({ terms }) {
   if (!terms || terms.length === 0) return null;
@@ -26,7 +21,7 @@ export default function KeyTermsList({ terms }) {
       <CardContent>
         <div className="space-y-3">
           {terms.map((item, index) => {
-            const config = severityConfig[item.severity] || severityConfig.normal;
+            const level = normalizeSeverity(item.severity);
             return (
               <motion.div
                 key={index}
@@ -39,8 +34,8 @@ export default function KeyTermsList({ terms }) {
                   <span className="font-semibold text-foreground text-sm">
                     {item.term}
                   </span>
-                  <Badge variant="outline" className={config.className}>
-                    {config.label}
+                  <Badge variant="outline" className={SEVERITY_BADGES[level]}>
+                    {SEVERITY_LABELS[level]}
                   </Badge>
                 </div>
                 {item.original_context && (

@@ -10,6 +10,8 @@ import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { SEVERITY_BADGES, SEVERITY_LABELS, overallSeverity } from "@/utils/severity";
+
 const REPORT_TYPE_LABELS = {
   lab_results: "Lab Results",
   prescription: "Prescription",
@@ -195,11 +197,8 @@ export default function History() {
                         {LANGUAGE_LABELS[report.language] || report.language}
                       </Badge>
 
-                      <Badge variant="outline" className={`border-border ${
-                        report.severity === 'critical' ? 'text-destructive border-red-200' :
-                        report.severity === 'warning' ? 'text-yellow-600 border-yellow-200' : ''
-                      }`}>
-                         Severity: {report.severity || 'Normal'}
+                      <Badge variant="outline" className={SEVERITY_BADGES[overallSeverity(report)]}>
+                        {SEVERITY_LABELS[overallSeverity(report)]}
                       </Badge>
 
                       <span className="flex items-center ml-1">

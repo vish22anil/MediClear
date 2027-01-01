@@ -1,4 +1,5 @@
 import html2pdf from 'html2pdf.js';
+import { SEVERITY_LABELS, overallSeverity } from './severity';
 
 export const exportReportToPDF = (elementId, filename = 'medical-report.pdf') => {
   const element = document.getElementById(elementId);
@@ -30,7 +31,7 @@ export const exportReportToJSON = (reportData, filename = 'medical-report.json')
 };
 
 export const shareReportText = async (reportData) => {
-  const text = `Medical Report: ${reportData.title}\nSeverity: ${reportData.severity || 'Normal'}\nSummary: ${reportData.simplified_summary}`;
+  const text = `Medical Report: ${reportData.title}\nSeverity: ${SEVERITY_LABELS[overallSeverity(reportData)]}\nSummary: ${reportData.simplified_summary}`;
   if (navigator.share) {
     try {
       await navigator.share({

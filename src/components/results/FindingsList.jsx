@@ -3,12 +3,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Activity, CheckCircle, AlertTriangle, AlertCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { SEVERITY_BADGES, SEVERITY_LABELS, normalizeSeverity } from '@/utils/severity';
 
-const statusConfig = {
-  normal: { label: 'Normal', icon: CheckCircle, className: 'bg-accent/10 text-accent border-accent/20' },
-  abnormal: { label: 'Abnormal', icon: AlertTriangle, className: 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20' },
-  critical: { label: 'Critical', icon: AlertCircle, className: 'bg-destructive/10 text-destructive border-destructive/20' },
-};
+const STATUS_ICONS = { normal: CheckCircle, attention: AlertTriangle, urgent: AlertCircle };
+const ICON_COLORS = { normal: 'text-accent', attention: 'text-yellow-500', urgent: 'text-destructive' };
 
 export default function FindingsList({ findings }) {
   if (!findings || findings.length === 0) return null;
@@ -26,8 +24,8 @@ export default function FindingsList({ findings }) {
       <CardContent>
         <div className="space-y-3">
           {findings.map((item, index) => {
-            const config = statusConfig[item.status] || statusConfig.normal;
-            const Icon = config.icon;
+            const level = normalizeSeverity(item.status);
+            const Icon = STATUS_ICONS[level];
             return (
               <motion.div
                 key={index}
@@ -36,15 +34,12 @@ export default function FindingsList({ findings }) {
                 transition={{ delay: index * 0.05 }}
                 className="flex gap-3 p-4 rounded-xl bg-muted/50 border border-border/50"
               >
-                <Icon className={`w-5 h-5 shrink-0 mt-0.5 ${
-                  item.status === 'normal' ? 'text-accent' :
-                  item.status === 'abnormal' ? 'text-yellow-500' : 'text-destructive'
-                }`} />
+                <Icon className={`w-5 h-5 shrink-0 mt-0.5 ${ICON_COLORS[level]}`} />
                 <div className="flex-1 space-y-1">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <span className="font-medium text-sm text-foreground">{item.finding}</span>
-                    <Badge variant="outline" className={config.className}>
-                      {config.label}
+                    <Badge variant="outline" className={SEVERITY_BADGES[level]}>
+                      {SEVERITY_LABELS[level]}
                     </Badge>
                   </div>
                   <p className="text-sm text-foreground/80 leading-relaxed">
