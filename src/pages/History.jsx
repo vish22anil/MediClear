@@ -4,42 +4,26 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileText, Calendar, ArrowRight, Inbox, Trash2, Search, Filter, MessageCircle } from "lucide-react";
+import { ArrowRight, Inbox, Trash2, Search, MessageCircle } from "lucide-react";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { REPORT_TYPES, filterReports, typeName } from "@/utils/reportFilter";
 import { deleteReport, loadReports } from "@/utils/reportStore";
 import { SEVERITY_BADGES, SEVERITY_LABELS, overallSeverity } from "@/utils/severity";
 
-const REPORT_TYPE_LABELS = {
-  lab_results: "Lab Results",
-  prescription: "Prescription",
-  discharge_summary: "Discharge Summary",
-  radiology: "Radiology",
-  pathology: "Pathology",
-  other: "Report",
-  general_report: "Report",
-};
-
 const LANGUAGE_LABELS = {
-  en: "🇬🇧 English",
-  es: "🇪🇸 Español",
-  hi: "🇮🇳 Hindi",
-  te: "🇮🇳 Telugu",
-  ta: "🇮🇳 Tamil",
-  kn: "🇮🇳 Kannada",
-  ml: "🇮🇳 Malayalam",
-  mr: "🇮🇳 Marathi",
-  bn: "🇮🇳 Bengali",
-  gu: "🇮🇳 Gujarati",
-  pa: "🇮🇳 Punjabi",
-  ar: "🇸🇦",
-  fr: "🇫🇷",
-  zh: "🇨🇳",
-  pt: "🇧🇷",
-  de: "🇩🇪",
+  en: "English",
+  hi: "Hindi",
+  te: "Telugu",
+  ta: "Tamil",
+  kn: "Kannada",
+  ml: "Malayalam",
+  mr: "Marathi",
+  bn: "Bengali",
+  gu: "Gujarati",
+  pa: "Punjabi",
 };
 
 export default function History() {
@@ -73,12 +57,7 @@ export default function History() {
     );
   }
 
-  const filteredReports = reports.filter(r => {
-    const matchesSearch = r.title?.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          r.id?.includes(searchQuery);
-    const matchesType = filterType === "all" || r.report_type === filterType;
-    return matchesSearch && matchesType;
-  });
+  const filteredReports = filterReports(reports, { type: filterType, search: searchQuery });
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
@@ -93,7 +72,7 @@ export default function History() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="relative">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
             <Input 
               placeholder="Search reports..." 
@@ -102,17 +81,17 @@ export default function History() {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-          <Select value={filterType} onValueChange={setFilterType}>
-            <SelectTrigger className="w-[140px]">
-              <SelectValue placeholder="All types" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All types</SelectItem>
-              <SelectItem value="lab_results">Lab Results</SelectItem>
-              <SelectItem value="prescription">Prescriptions</SelectItem>
-              <SelectItem value="radiology">Radiology</SelectItem>
-            </SelectContent>
-          </Select>
+          <select
+            aria-label="Report type"
+            value={filterType}
+            onChange={(e) => setFilterType(e.target.value)}
+            className="h-10 w-28 sm:w-44 shrink-0 rounded-md border border-input bg-background px-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+          >
+            <option value="all">All types</option>
+            {Object.entries(REPORT_TYPES).map(([type, name]) => (
+              <option key={type} value={type}>{name}</option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -181,9 +160,7 @@ export default function History() {
 
                     <div className="flex flex-wrap gap-2 mt-1 text-xs text-muted-foreground">
                       <Badge variant="secondary">
-                        {REPORT_TYPE_LABELS[
-                          report.report_type
-                        ] || "Report"}
+                        {typeName(report.report_type)}
                       </Badge>
 
                       <Badge variant="outline" className="border-border">
