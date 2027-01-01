@@ -1,0 +1,81 @@
+{
+  "dataset": "BC5CDR",
+  "base_model": "dmis-lab/biobert-base-cased-v1.2",
+  "base_version": "06124d9ac04ec7f2e522f485574232e7acba45d2",
+  "quick_check_only": false,
+  "settings": {
+    "epochs": 4,
+    "batch_size": 16,
+    "learning_rate": 3e-05,
+    "max_length": 256,
+    "seed": 42
+  },
+  "sentences": {
+    "train": 5075,
+    "validation": 5176,
+    "test": 5865
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.2398,
+      "validation_f1": 0.8777
+    },
+    {
+      "epoch": 2,
+      "loss": 0.0387,
+      "validation_f1": 0.8958
+    },
+    {
+      "epoch": 3,
+      "loss": 0.0175,
+      "validation_f1": 0.893
+    },
+    {
+      "epoch": 4,
+      "loss": 0.0069,
+      "validation_f1": 0.8959
+    }
+  ],
+  "test_model": {
+    "overall": {
+      "precision": 0.8741,
+      "recall": 0.9014,
+      "f1": 0.8875,
+      "count": 9809
+    },
+    "medicine": {
+      "precision": 0.9281,
+      "recall": 0.9331,
+      "f1": 0.9306,
+      "count": 5385
+    },
+    "disease": {
+      "precision": 0.8118,
+      "recall": 0.8628,
+      "f1": 0.8365,
+      "count": 4424
+    }
+  },
+  "test_word_list": {
+    "overall": {
+      "precision": 0.7537,
+      "recall": 0.6172,
+      "f1": 0.6787,
+      "count": 9809
+    },
+    "medicine": {
+      "precision": 0.7389,
+      "recall": 0.6082,
+      "f1": 0.6672,
+      "count": 5385
+    },
+    "disease": {
+      "precision": 0.7719,
+      "recall": 0.6282,
+      "f1": 0.6927,
+      "count": 4424
+    }
+  },
+  "minutes": 4.7
+}

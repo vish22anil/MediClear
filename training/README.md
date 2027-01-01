@@ -18,9 +18,15 @@ A name only counts if all of it is found. "Renal" does not count for "renal fail
 | Method | Medicine F1 | Disease F1 | Overall F1 |
 | --- | --- | --- | --- |
 | Simple word list | 66.7% | 69.3% | 67.9% |
-| Trained BioBERT | to be added after the full training | | |
+| **Trained BioBERT** | **93.1%** | **83.7%** | **88.8%** |
 
-The word list remembers every name in the training data. It is the score to beat.
+F1 combines how many names were found with how many answers were right. The word list remembers every name in the training data. It is the score to beat.
+
+The test has 5,865 sentences with 9,809 names in them. Training took about 5 minutes on a Tesla T4 GPU in Google Colab. All the numbers are in [`scores.json`](scores.json).
+
+Example: in "Patient has type 2 diabetes and high blood pressure. Continue metformin 500 mg and amlodipine 5 mg." it finds *type 2 diabetes*, *high blood pressure*, *metformin* and *amlodipine*.
+
+Diseases are harder than medicines because they are often written as longer phrases, and the whole phrase must match.
 
 ## Run it
 
