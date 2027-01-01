@@ -1,4 +1,4 @@
-import { ApiError, askGemini } from '../server/gemini.js';
+import { ApiError, FAST_MODEL, MAIN_MODEL, askGemini } from '../server/gemini.js';
 import { jsonRoute } from '../server/http.js';
 import { LANGUAGES, REPORT_SCHEMA, buildReportPrompt } from '../server/reportPrompt.js';
 
@@ -25,6 +25,8 @@ export const POST = jsonRoute(async (body) => {
     system: buildReportPrompt(LANGUAGES[language]),
     contents: [{ role: 'user', parts: [readDocument(body)] }],
     schema: REPORT_SCHEMA,
+    // Photos can have difficult handwriting. Typed text is easy, so speed comes first.
+    models: body.file ? [MAIN_MODEL, FAST_MODEL] : [FAST_MODEL, MAIN_MODEL],
   });
 
   let report;

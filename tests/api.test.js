@@ -11,6 +11,8 @@ const REPORT = {
   recommendations: ['See your doctor.'],
 };
 
+const PHOTO = { file: { mimeType: 'image/jpeg', data: 'AAAA' } };
+
 const send = (handler, body, headers = {}) =>
   handler(
     new Request('http://localhost/api', {
@@ -45,7 +47,7 @@ describe('analyze', () => {
     geminiSays(JSON.stringify(REPORT));
     const response = await send(analyze, { text: 'Hb 9.1 g/dL', language: 'hi' });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ...REPORT, language: 'hi', model: 'gemini-3.8-flash' });
+    expect(await response.json()).toEqual({ ...REPORT, language: 'hi', model: 'gemini-3.5-flash-lite' });
     expect(sentToGemini().systemInstruction.parts[0].text).toContain('Hindi');
   });
 
@@ -92,7 +94,7 @@ describe('analyze', () => {
   it('uses the fast model when the main one is busy', async () => {
     geminiSays(JSON.stringify(REPORT));
     fetch.mockImplementationOnce(async () => Response.json({ error: { status: 'UNAVAILABLE' } }, { status: 503 }));
-    const response = await send(analyze, { text: 'Hb 9.1' });
+    const response = await send(analyze, PHOTO);
     expect(response.status).toBe(200);
     expect((await response.json()).model).toBe('gemini-3.5-flash-lite');
     expect(fetch).toHaveBeenCalledTimes(2);
@@ -101,7 +103,15 @@ describe('analyze', () => {
   it('uses the fast model when the main one is too slow', async () => {
     geminiSays(JSON.stringify(REPORT));
     fetch.mockRejectedValueOnce(new DOMException('slow', 'TimeoutError'));
-    expect((await (await send(analyze, { text: 'Hb 9.1' })).json()).model).toBe('gemini-3.5-flash-lite');
+    expect((await (await send(analyze, PHOTO)).json()).model).toBe('gemini-3.5-flash-lite');
+  });
+
+  it('sends typed text to the fast model first', async () => {
+    geminiSays(JSON.stringify(REPORT));
+    await send(analyze, { text: 'Hb 9.1' });
+    expect(fetch.mock.calls[0][0]).toContain('gemini-3.5-flash-lite');
+    await send(analyze, PHOTO);
+    expect(fetch.mock.calls[1][0]).toContain('gemini-3.8-flash');
   });
 
   it('says the key needs replacing when Google refuses it', async () => {
