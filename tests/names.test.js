@@ -85,6 +85,11 @@ describe('comparing with the report', () => {
     expect(addNameCheck(report(), names).also_mentioned).toEqual(['Warfarin']);
   });
 
+  it('does not call a dose word a medicine', () => {
+    const names = [medicine('TDS'), medicine('BD'), medicine('Warfarin')];
+    expect(addNameCheck(report(), names).also_mentioned).toEqual(['Warfarin']);
+  });
+
   it('does not match part of a longer word', () => {
     expect(addNameCheck(report(), [medicine('formin')]).key_terms[0].name_checked).toBe(false);
   });

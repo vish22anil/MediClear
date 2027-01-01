@@ -8,6 +8,12 @@ const MAX_LINES = 60;
 const MAX_TEXT = 12_000;
 const MAX_TYPED = 8_000;
 
+// Short forms for when and how to take a medicine. The model sometimes reads
+// these as names, for example TDS, which means three times a day.
+const DOSE_WORDS = new Set(
+  'od bd bid tds tid qid qds hs sos prn stat ac pc iv im sc po tab tabs cap caps inj syp mg mcg ml gm'.split(' ')
+);
+
 const simplify = (text) => ` ${String(text || '').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim()} `;
 
 export function textsToCheck(report, typedText) {
@@ -21,6 +27,7 @@ export function textsToCheck(report, typedText) {
 export function addNameCheck(report, names) {
   const medicines = names
     .filter((name) => name.type === 'medicine' && name.confidence >= SURE_ENOUGH && simplify(name.text).length > 4)
+    .filter((name) => !simplify(name.text).trim().split(' ').every((word) => DOSE_WORDS.has(word)))
     .map((name) => name.text);
 
   const key_terms = report.key_terms.map((term) => ({
