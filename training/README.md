@@ -19,10 +19,15 @@ A name only counts if all of it is found. "Renal" does not count for "renal fail
 | --- | --- | --- | --- |
 | Simple word list | 66.7% | 69.3% | 67.9% |
 | **Trained BioBERT** | **93.1%** | **83.7%** | **88.8%** |
+| Small version for the website | 92.9% | 83.4% | 88.5% |
 
 F1 combines how many names were found with how many answers were right. The word list remembers every name in the training data. It is the score to beat.
 
 The test has 5,865 sentences with 9,809 names in them. Training took about 5 minutes on a Tesla T4 GPU in Google Colab. All the numbers are in [`scores.json`](scores.json).
+
+The small version stores its numbers in 8 bits, so it is 109 MB instead of 411 MB ([`small-model-scores.json`](small-model-scores.json)).
+
+We also tried it on 20 made-up Indian prescription lines. It found 16 of 17 medicines, including Dolo, Crocin and Ecosprin. It missed Pan 40 and twice read TDS (three times a day) as a medicine. This is a small check, not a score.
 
 Example: in "Patient has type 2 diabetes and high blood pressure. Continue metformin 500 mg and amlodipine 5 mg." it finds *type 2 diabetes*, *high blood pressure*, *metformin* and *amlodipine*.
 
@@ -38,12 +43,13 @@ On your own computer, from the main folder:
 pip install -r training/requirements.txt
 python training/train.py --limit 200 --epochs 1   # quick check
 python training/train.py                          # full training, needs a GPU
+python training/shrink_model.py                   # small version for the website
 python pipelines/inference_wrapper.py "Aspirin can cause stomach bleeding."
 ```
 
 ## Limits
 
-- BC5CDR is made of English research articles. Indian prescriptions, brand names like Dolo 650 and handwriting are different, so the score will be lower there. That needs its own test.
+- BC5CDR is made of English research articles. Indian prescriptions and brand names are different, so the scores above do not tell how well it does there. That needs a larger test.
 - It finds names. It does not check doses or give advice.
 
 ## Credits

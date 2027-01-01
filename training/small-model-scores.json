@@ -1,0 +1,27 @@
+{
+  "file": "medical-ner-int8.onnx",
+  "megabytes": 108.9,
+  "sha256": "070332c5c1809c083c246231f8c461ec9faf7ba46abaecddbb61157bcc21edef",
+  "quick_check_only": false,
+  "test_sentences": 5865,
+  "test_small_model": {
+    "overall": {
+      "precision": 0.8742,
+      "recall": 0.8965,
+      "f1": 0.8852,
+      "count": 9809
+    },
+    "medicine": {
+      "precision": 0.9295,
+      "recall": 0.9283,
+      "f1": 0.9289,
+      "count": 5385
+    },
+    "disease": {
+      "precision": 0.8107,
+      "recall": 0.8578,
+      "f1": 0.8336,
+      "count": 4424
+    }
+  }
+}
