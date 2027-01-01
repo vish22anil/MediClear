@@ -30,3 +30,9 @@ dist-ssr
 .env
 .vite
 !.env.example
+
+# Training
+/data
+/outputs
+__pycache__
+.pytest_cache
