@@ -102,16 +102,16 @@ export default function Home() {
           className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 max-w-4xl mx-auto"
         >
           {[
-            { code: 'en', label: 'English', flag: '🇬🇧' },
-            { code: 'hi', label: 'हिन्दी', flag: '🇮🇳' },
-            { code: 'te', label: 'తెలుగు', flag: '🇮🇳' },
-            { code: 'ta', label: 'தமிழ்', flag: '🇮🇳' },
-            { code: 'kn', label: 'ಕನ್ನಡ', flag: '🇮🇳' },
-            { code: 'ml', label: 'മലയാളം', flag: '🇮🇳' },
-            { code: 'mr', label: 'मराठी', flag: '🇮🇳' },
-            { code: 'bn', label: 'বাংলা', flag: '🇮🇳' },
-            { code: 'gu', label: 'ગુજરાતી', flag: '🇮🇳' },
-            { code: 'pa', label: 'ਪੰਜਾਬੀ', flag: '🇮🇳' },
+            { code: 'en', label: 'English', letter: 'A' },
+            { code: 'hi', label: 'हिन्दी', letter: 'अ' },
+            { code: 'te', label: 'తెలుగు', letter: 'అ' },
+            { code: 'ta', label: 'தமிழ்', letter: 'அ' },
+            { code: 'kn', label: 'ಕನ್ನಡ', letter: 'ಅ' },
+            { code: 'ml', label: 'മലയാളം', letter: 'അ' },
+            { code: 'mr', label: 'मराठी', letter: 'म' },
+            { code: 'bn', label: 'বাংলা', letter: 'অ' },
+            { code: 'gu', label: 'ગુજરાતી', letter: 'અ' },
+            { code: 'pa', label: 'ਪੰਜਾਬੀ', letter: 'ੳ' },
           ].map(lang => (
             <button
               key={lang.code}
@@ -121,7 +121,7 @@ export default function Home() {
               }}
               className="flex flex-col items-center justify-center p-4 rounded-xl border border-border hover:border-primary hover:bg-primary/5 hover:scale-105 transition-all shadow-sm bg-card"
             >
-              <span className="text-4xl mb-2">{lang.flag}</span>
+              <span aria-hidden="true" className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-2xl font-semibold text-primary">{lang.letter}</span>
               <span className="text-base font-semibold">{lang.label}</span>
             </button>
           ))}
