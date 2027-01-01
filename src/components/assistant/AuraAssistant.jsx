@@ -1,22 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, Mic, MicOff, Image as ImageIcon, Loader2, Edit3, Trash2, MapPin, Phone } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 import { askAura } from '../../api/mediclear';
 import { shrinkImage } from '../../utils/prepareFile';
 
-const NEARBY_HOSPITALS = {
-  "Hyderabad": [
-    { name: "Apollo Hospitals, Jubilee", phone: "1066", dist: "4.2 km" },
-    { name: "Care Hospitals, Banjara", phone: "040-6165", dist: "5.1 km" }
-  ],
-  "Delhi": [
-    { name: "AIIMS New Delhi", phone: "011-2658", dist: "3.5 km" },
-    { name: "Max Hospital, Saket", phone: "011-2651", dist: "6.0 km" }
-  ],
-  "Jaipur": [
-    { name: "Fortis Escorts Hospital", phone: "0141-254", dist: "2.8 km" },
-    { name: "SMS Medical Hospital", phone: "0141-256", dist: "4.5 km" }
-  ]
-};
+const EMERGENCY_NUMBERS = [
+  { name: 'Emergency (all services)', phone: '112' },
+  { name: 'Ambulance', phone: '108' },
+];
 
 export function AuraAssistant() {
   const [isOpen, setIsOpen] = useState(false);
@@ -47,7 +38,16 @@ export function AuraAssistant() {
   const recognitionRef = useRef(null);
 
   useEffect(() => {
-    localStorage.setItem('aura_chat_history', JSON.stringify(messages));
+    // Photos are left out. They are private and quickly fill the browser storage.
+    const withoutPhotos = messages.map(({ image, ...message }) => ({
+      ...message,
+      text: message.text || (image ? '(photo)' : ''),
+    }));
+    try {
+      localStorage.setItem('aura_chat_history', JSON.stringify(withoutPhotos));
+    } catch {
+      console.warn('Chat history could not be saved.');
+    }
   }, [messages]);
 
   useEffect(() => {
@@ -213,12 +213,9 @@ export function AuraAssistant() {
                 {msg.image && (
                   <img src={msg.image} alt="User Upload" className="max-w-full rounded-lg mb-2 border border-primary/20 max-h-48 object-cover" />
                 )}
-                <div 
-                  className="text-sm whitespace-pre-wrap leading-relaxed" 
-                  dangerouslySetInnerHTML={{
-                    __html: msg.text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>')
-                  }} 
-                />
+                <ReactMarkdown className="text-sm leading-relaxed space-y-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5">
+                  {msg.text}
+                </ReactMarkdown>
               </div>
             </div>
           ))}
@@ -240,24 +237,19 @@ export function AuraAssistant() {
           {showHospitals && (
             <div className="absolute bottom-full left-4 right-4 mb-2 bg-popover text-popover-foreground rounded-xl shadow-xl border border-border p-3 max-h-64 overflow-y-auto">
               <div className="flex justify-between items-center mb-2">
-                <h4 className="font-semibold text-sm flex items-center gap-2"><MapPin className="w-4 h-4 text-primary" /> Nearby Emergency Hospitals</h4>
+                <h4 className="font-semibold text-sm flex items-center gap-2"><Phone className="w-4 h-4 text-primary" /> Get help now (India)</h4>
                 <button onClick={() => setShowHospitals(false)}><X className="w-4 h-4 text-muted-foreground" /></button>
               </div>
               <div className="space-y-3">
-                {Object.entries(NEARBY_HOSPITALS).map(([city, hospitals]) => (
-                  <div key={city}>
-                    <h5 className="text-xs font-bold text-muted-foreground mb-1 mt-1 uppercase tracking-widest">{city}</h5>
-                    {hospitals.map((h, i) => (
-                      <div key={i} className="flex justify-between items-center p-2 bg-muted/40 rounded-lg mb-1 text-sm">
-                        <div className="flex flex-col">
-                          <span className="font-medium text-foreground">{h.name}</span>
-                          <span className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5"><Phone className="w-3 h-3"/> {h.phone}</span>
-                        </div>
-                        <span className="text-xs font-semibold text-primary">{h.dist}</span>
-                      </div>
-                    ))}
-                  </div>
+                {EMERGENCY_NUMBERS.map(({ name, phone }) => (
+                  <a key={phone} href={`tel:${phone}`} className="flex justify-between items-center p-3 bg-muted/40 hover:bg-muted rounded-lg text-sm">
+                    <span className="font-medium text-foreground">{name}</span>
+                    <span className="font-semibold text-primary">Call {phone}</span>
+                  </a>
                 ))}
+                <a href="https://www.google.com/maps/search/?api=1&query=hospital+near+me" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-3 bg-muted/40 hover:bg-muted rounded-lg text-sm font-medium text-foreground">
+                  <MapPin className="w-4 h-4 text-primary" /> Find hospitals near me on Google Maps
+                </a>
               </div>
             </div>
           )}
@@ -276,7 +268,7 @@ export function AuraAssistant() {
             <button
               onClick={() => setShowHospitals(!showHospitals)}
               className={`p-2 shrink-0 rounded-full ${showHospitals ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:bg-muted'}`}
-              title="Locate Hospitals"
+              title="Emergency numbers and hospitals"
             >
               <MapPin className="w-5 h-5" />
             </button>
