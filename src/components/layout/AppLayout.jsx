@@ -64,6 +64,7 @@ export default function AppLayout() {
           <div className="md:hidden bg-card border-b border-border p-4 space-y-2">
              <Link to="/" className="block py-2 text-sm font-medium" onClick={() => setMobileMenuOpen(false)}>{t('home_link')}</Link>
              <Link to="/history" className="block py-2 text-sm font-medium" onClick={() => setMobileMenuOpen(false)}>{t('history_link')}</Link>
+             <Link to="/login" className="block py-2 text-sm font-medium" onClick={() => setMobileMenuOpen(false)}>Account</Link>
           </div>
         )}
 

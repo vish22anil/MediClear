@@ -1,11 +1,13 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Heart, History, Home, LogIn } from 'lucide-react';
+import { useAuth } from '../../lib/AuthContext';
 import { useTranslation } from '../../hooks/useTranslation';
 
 export function Sidebar() {
   const location = useLocation();
   const { t } = useTranslation();
+  const { user } = useAuth();
   
   const links = [
     { path: '/', label: t('home_link'), icon: Home },
@@ -53,9 +55,9 @@ export function Sidebar() {
           <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
             <LogIn className="w-4 h-4 text-primary" />
           </div>
-          <div className="flex flex-col">
-            <span className="font-semibold text-sm">Account</span>
-            <span className="text-xs text-muted-foreground">Sign In / Register</span>
+          <div className="flex flex-col min-w-0">
+            <span className="font-semibold text-sm">{user ? user.name || 'Account' : 'Account'}</span>
+            <span className="text-xs text-muted-foreground truncate">{user ? user.email : 'Sign In / Register'}</span>
           </div>
         </Link>
       </div>
