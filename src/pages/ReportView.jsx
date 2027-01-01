@@ -199,7 +199,7 @@ export default function ReportView() {
 
         <FindingsList findings={report.key_findings} />
 
-        <KeyTermsList terms={report.key_terms} />
+        <KeyTermsList terms={report.key_terms} alsoMentioned={report.also_mentioned} />
 
         <RecommendationsList
           recommendations={report.recommendations}

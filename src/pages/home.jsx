@@ -9,7 +9,8 @@ import TextInput from "../components/upload/TextInput";
 import LanguageSelector from "../components/upload/LanguageSelector";
 import ProcessingState from "../components/upload/ProcessingState";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { analyzeReport } from '../api/mediclear';
+import { analyzeReport, findNames } from '../api/mediclear';
+import { addNameCheck, textsToCheck } from '../utils/nameCheck';
 import { saveReport } from '../utils/reportStore';
 import { prepareFile } from '../utils/prepareFile';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -43,7 +44,13 @@ export default function Home() {
     try {
       const report = uploadMode === "file" ? await prepareFile(file) : { text: pastedText };
       setProcessingStep(1);
-      const aiData = await analyzeReport({ ...report, language });
+      let aiData = await analyzeReport({ ...report, language });
+      try {
+        const texts = textsToCheck(aiData, report.text);
+        if (texts.length) aiData = addNameCheck(aiData, await findNames(texts));
+      } catch {
+        // The name check is an extra. The report is still useful without it.
+      }
       const reportId = Date.now().toString();
       
       const newReport = {
