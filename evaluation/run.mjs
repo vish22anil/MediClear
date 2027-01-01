@@ -30,5 +30,5 @@ for (const report of reports) {
   }
   console.log(report.id, answers[report.id].ok ? 'ok' : answers[report.id].answer.error, answers[report.id].seconds ?? '');
   await writeFile(file, JSON.stringify(answers, null, 1));
-  await wait(Math.max(0, 5_000 - (Date.now() - started)));
+  await wait(Math.max(0, 7_000 - (Date.now() - started)));
 }

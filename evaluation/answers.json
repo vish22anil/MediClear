@@ -1,0 +1,2006 @@
+{
+ "lab-01": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 2.86,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "Your lab report checks your blood cells. All your results are in the normal range, which means your blood looks healthy.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Hemoglobin is 13.4 g/dL",
+     "explanation": "This shows the amount of healthy red blood cells that carry oxygen through your body. Your level is normal.",
+     "status": "normal"
+    },
+    {
+     "finding": "WBC count is 7200 /cumm",
+     "explanation": "These are your white blood cells that fight off germs and sickness. Your count is normal.",
+     "status": "normal"
+    },
+    {
+     "finding": "Platelet count is 265000 /cumm",
+     "explanation": "These are the tiny cells that help your blood stop bleeding if you get a cut. Your count is normal.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Keep eating healthy foods and drinking enough water every day.",
+    "Show this report to your doctor at your next visit to go over it together."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-02": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 3.337,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "This is a blood test report. It checks the parts of your blood like red cells, white cells, and platelets. Most things look okay, but one value is lower than normal.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Hemoglobin: 9.1 g/dL",
+     "explanation": "Your red blood cells carry oxygen around your body. This number is lower than the normal range of 12 to 15.5, which means you have less red blood cell substance than usual.",
+     "status": "attention"
+    },
+    {
+     "finding": "WBC count: 6800 /cumm",
+     "explanation": "White blood cells fight germs. Your count is right inside the normal range of 4000 to 11000.",
+     "status": "normal"
+    },
+    {
+     "finding": "Platelet count: 310000 /cumm",
+     "explanation": "Platelets help your blood stop bleeding if you get a cut. Your count is inside the normal range of 150000 to 410000.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Take this report to your doctor soon to talk about your low hemoglobin level.",
+    "Eat healthy foods and drink plenty of water."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-03": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.83,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "This is a sugar and kidney test report. Your sugar levels are higher than normal, which means you have high blood sugar. Your kidney test is safe and normal.",
+   "key_terms": [
+    {
+     "term": "Fasting glucose",
+     "original_context": "Fasting glucose: 168 mg/dL (Ref: 70 - 100)",
+     "readable": true,
+     "simple_explanation": "This is your blood sugar level after not eating for a while. It is 168, which is higher than the normal range of 70 to 100.",
+     "severity": "attention"
+    },
+    {
+     "term": "HbA1c",
+     "original_context": "HbA1c: 8.2 % (Ref: 4 - 5.6)",
+     "readable": true,
+     "simple_explanation": "This shows your average blood sugar over the last three months. It is 8.2, which is higher than the normal range of 4 to 5.6.",
+     "severity": "attention"
+    },
+    {
+     "term": "Creatinine",
+     "original_context": "Creatinine: 0.9 mg/dL (Ref: 0.6 - 1.2)",
+     "readable": true,
+     "simple_explanation": "This checks how well your kidneys are working. It is 0.9, which falls nicely inside the normal range of 0.6 to 1.2.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "High Blood Sugar",
+     "explanation": "Both your fasting sugar and three-month average sugar are higher than the normal limits.",
+     "status": "attention"
+    },
+    {
+     "finding": "Normal Kidney Function",
+     "explanation": "Your creatinine level is within the normal range, meaning your kidneys are doing a good job.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Please take this report to your doctor soon to talk about your high blood sugar levels.",
+    "Try to eat healthy foods and avoid extra sweets.",
+    "Drink plenty of water every day."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-04": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 2.525,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "Hello! Your lab report shows that your total cholesterol and bad cholesterol are a bit higher than the normal limits. The good cholesterol and triglycerides are within normal limits.",
+   "key_terms": [
+    {
+     "term": "Total cholesterol - 242 mg/dL",
+     "original_context": "Total cholesterol: 242 mg/dL (Ref: < 200)",
+     "readable": true,
+     "simple_explanation": "This is the overall fat level in your blood. It is higher than the normal limit of less than 200.",
+     "severity": "attention"
+    },
+    {
+     "term": "LDL - 161 mg/dL",
+     "original_context": "LDL: 161 mg/dL (Ref: < 100)",
+     "readable": true,
+     "simple_explanation": "This is the bad fat that can stick to your blood pipes. It is higher than the normal limit of less than 100.",
+     "severity": "attention"
+    },
+    {
+     "term": "HDL - 44 mg/dL",
+     "original_context": "HDL: 44 mg/dL (Ref: > 40)",
+     "readable": true,
+     "simple_explanation": "This is the good fat that helps protect your heart. Your level is good because it is above 40.",
+     "severity": "normal"
+    },
+    {
+     "term": "Triglycerides - 138 mg/dL",
+     "original_context": "Triglycerides: 138 mg/dL (Ref: < 150)",
+     "readable": true,
+     "simple_explanation": "This is another type of fat in your blood. Your level is normal because it is below 150.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "High Total Cholesterol",
+     "explanation": "Your total cholesterol is 242, which is above the normal target of 200.",
+     "status": "attention"
+    },
+    {
+     "finding": "High LDL Cholesterol",
+     "explanation": "Your bad cholesterol is 161, which is above the normal target of 100.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Please talk to your doctor about your cholesterol levels to see if you need to make changes to your food or lifestyle.",
+    "Try to eat more fresh fruits, vegetables, and whole grains.",
+    "Try to stay active with regular walking or exercise every day."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-05": {
+  "ok": true,
+  "failures": 1,
+  "seconds": 1.668,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "Your lab report shows that your thyroid hormone level is higher than normal and your vitamin D level is lower than normal, while your blood count is normal.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "TSH: 9.8 mIU/L",
+     "explanation": "Your thyroid-stimulating hormone level is higher than the normal range of 0.4 to 4. This means your thyroid gland is a bit slow.",
+     "status": "attention"
+    },
+    {
+     "finding": "Hemoglobin: 12.6 g/dL",
+     "explanation": "Your blood count is within the normal range of 12 to 15.5.",
+     "status": "normal"
+    },
+    {
+     "finding": "Vitamin D: 14 ng/mL",
+     "explanation": "Your vitamin D level is lower than the normal range of 30 to 100, which means you have low vitamin D in your body.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Please take this report to your doctor to discuss your thyroid and vitamin D levels.",
+    "Eat foods that are rich in vitamin D and spend some time safely in the morning sunlight.",
+    "Rest well and follow any advice your doctor gives you."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-06": {
+  "ok": true,
+  "failures": 1,
+  "seconds": 1.711,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "Your lab report shows that your kidneys are working harder than usual, as the waste filters are higher than normal.",
+   "key_terms": [
+    {
+     "term": "Creatinine",
+     "original_context": "Creatinine: 1.9 mg/dL (Ref: 0.6 - 1.2)",
+     "readable": true,
+     "simple_explanation": "This is a waste product in your blood. A high number means your kidneys are not cleaning it out as well as they should.",
+     "severity": "attention"
+    },
+    {
+     "term": "Blood urea",
+     "original_context": "Blood urea: 68 mg/dL (Ref: 15 - 40)",
+     "readable": true,
+     "simple_explanation": "This is another waste product. Being high means your kidneys need some help.",
+     "severity": "attention"
+    },
+    {
+     "term": "Sodium",
+     "original_context": "Sodium: 139 mmol/L (Ref: 135 - 145)",
+     "readable": true,
+     "simple_explanation": "This is a normal salt level in your body.",
+     "severity": "normal"
+    },
+    {
+     "term": "Potassium",
+     "original_context": "Potassium: 4.6 mmol/L (Ref: 3.5 - 5.1)",
+     "readable": true,
+     "simple_explanation": "This is a normal mineral level in your body.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "High Creatinine and Blood Urea",
+     "explanation": "Your kidney test numbers are higher than the normal range.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Please show this report to your doctor soon to talk about your kidney health.",
+    "Drink plenty of water unless your doctor told you not to."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-07": {
+  "ok": true,
+  "failures": 1,
+  "seconds": 1.794,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "Hello! I am your friendly pharmacist. This lab report shows tests for your liver. Two of the liver tests are higher than the normal range, while one is normal.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "SGPT (ALT): 112 U/L",
+     "explanation": "This is a liver enzyme test. A value of 112 is higher than the normal range of 7 to 56, which means your liver is slightly stressed or irritated.",
+     "status": "attention"
+    },
+    {
+     "finding": "SGOT (AST): 74 U/L",
+     "explanation": "This is another liver enzyme test. A value of 74 is higher than the normal range of 8 to 48, showing some stress in your liver.",
+     "status": "attention"
+    },
+    {
+     "finding": "Total bilirubin: 0.8 mg/dL",
+     "explanation": "This measures a substance made in your liver. Your result of 0.8 is right inside the normal range of 0.3 to 1.2, which is good.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Please show this lab report to your doctor soon to talk about why your liver enzyme levels are high.",
+    "Drink plenty of water and try to rest.",
+    "Avoid taking any alcohol or medicines that are not prescribed by your doctor until you talk to them."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-08": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.776,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "Here is the simple meaning of your lab test report. All your test results are in the safe normal zone, which is great news.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Fasting glucose: 92 mg/dL",
+     "explanation": "This test checks your sugar level in the blood after not eating. Your number is inside the safe normal range.",
+     "status": "normal"
+    },
+    {
+     "finding": "HbA1c: 5.3 %",
+     "explanation": "This test shows your average blood sugar over the last three months. Your result is normal.",
+     "status": "normal"
+    },
+    {
+     "finding": "TSH: 2.1 mIU/L",
+     "explanation": "This test checks how your thyroid gland is working. Your level is completely normal.",
+     "status": "normal"
+    },
+    {
+     "finding": "Total cholesterol: 176 mg/dL",
+     "explanation": "This test measures the fat in your blood. Your number is at a healthy, normal level.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Keep eating healthy food and staying active to keep these good numbers.",
+    "Show this report to your doctor at your next regular checkup."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-09": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 3.56,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "This is a test report to check the levels of some vitamins and minerals in your body. Your Vitamin D and Calcium are at good levels, but your Vitamin B12 is lower than normal.",
+   "key_terms": [
+    {
+     "term": "Vitamin D",
+     "original_context": "Vitamin D: 41 ng/mL",
+     "readable": true,
+     "simple_explanation": "This vitamin helps keep your bones strong. Your level is in the good range.",
+     "severity": "normal"
+    },
+    {
+     "term": "Vitamin B12",
+     "original_context": "Vitamin B12: 148 pg/mL",
+     "readable": true,
+     "simple_explanation": "This vitamin gives you energy and helps your nerves. Your level is lower than the normal range.",
+     "severity": "attention"
+    },
+    {
+     "term": "Calcium",
+     "original_context": "Calcium: 9.3 mg/dL",
+     "readable": true,
+     "simple_explanation": "This mineral is important for strong bones and teeth. Your level is in the good range.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Vitamin D is normal",
+     "explanation": "Your result of 41 is inside the normal range of 30 to 100.",
+     "status": "normal"
+    },
+    {
+     "finding": "Vitamin B12 is low",
+     "explanation": "Your result of 148 is below the normal range of 200 to 900.",
+     "status": "attention"
+    },
+    {
+     "finding": "Calcium is normal",
+     "explanation": "Your result of 9.3 is inside the normal range of 8.6 to 10.2.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Show this report to your doctor so they can help you bring your Vitamin B12 up to a good level.",
+    "Eat foods that have Vitamin B12 or talk to your doctor about taking a supplement."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-10": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 3.316,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "This is a lab report that checks how well your kidneys are working and the amount of a waste product called uric acid in your blood.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Uric acid: 8.4 mg/dL",
+     "explanation": "Your uric acid level is higher than the normal range of 2.6 to 6. This can happen when your body makes too much of it or cannot get rid of it fast enough.",
+     "status": "attention"
+    },
+    {
+     "finding": "Creatinine: 1 mg/dL",
+     "explanation": "Your creatinine level is within the normal range of 0.6 to 1.2, which is good.",
+     "status": "normal"
+    },
+    {
+     "finding": "Blood urea: 28 mg/dL",
+     "explanation": "Your blood urea level is within the normal range of 15 to 40, which is good.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Show this report to your doctor to talk about your high uric acid level.",
+    "Drink plenty of water to help your body stay healthy."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-11": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 2.284,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "Your blood test results are mostly good, but your fasting sugar and thyroid test are just a tiny bit higher than the normal range.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Hemoglobin: 12 g/dL",
+     "explanation": "This shows the amount of red blood cells in your body. Your level is within the normal healthy range.",
+     "status": "normal"
+    },
+    {
+     "finding": "Fasting glucose: 101 mg/dL",
+     "explanation": "This measures sugar in your blood after not eating. Your result is a tiny bit higher than the normal cutoff of 100.",
+     "status": "attention"
+    },
+    {
+     "finding": "HbA1c: 5.6 %",
+     "explanation": "This shows your average blood sugar over the last three months. Your result is right at the top edge of the normal range.",
+     "status": "normal"
+    },
+    {
+     "finding": "TSH: 4.1 mIU/L",
+     "explanation": "This checks how your thyroid gland is working. Your result is slightly higher than the top of the normal range.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Talk to your doctor about your slightly high fasting sugar and TSH levels.",
+    "Try to eat a balanced diet with less sugar and sweet foods.",
+    "Keep up with regular physical activity like walking every day."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-12": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 3.625,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "Here is the report of your blood tests. Most of your test results are inside the normal safe range, but a couple of them need a little bit of attention from your doctor.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Creatinine is 1.2 mg/dL",
+     "explanation": "This shows how well your kidneys are working. Your result is right at the top edge of the safe zone.",
+     "status": "normal"
+    },
+    {
+     "finding": "Potassium is 3.4 mmol/L",
+     "explanation": "Potassium is a salt in your body that helps your muscles and heart work. Your result is a little bit lower than the normal range.",
+     "status": "attention"
+    },
+    {
+     "finding": "Sodium is 145 mmol/L",
+     "explanation": "Sodium is another important salt in your body. Your result is right at the highest part of the normal range.",
+     "status": "normal"
+    },
+    {
+     "finding": "Calcium is 10.3 mg/dL",
+     "explanation": "Calcium is a mineral that keeps your bones strong. Your result is a little bit higher than the normal range.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Take this report to your doctor so they can check your potassium and calcium levels.",
+    "Drink plenty of water and stay hydrated.",
+    "Keep a copy of this test report safe for your next doctor visit."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-13": {
+  "ok": true,
+  "failures": 1,
+  "seconds": 2.22,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "This is a report of your blood fat levels, known as cholesterol. Most of your numbers are good, but a few are a little bit outside the normal healthy lines.",
+   "key_terms": [
+    {
+     "term": "Total cholesterol",
+     "original_context": "Total cholesterol: 199 mg/dL (Ref: < 200)",
+     "readable": true,
+     "simple_explanation": "This is the total amount of fat found in your blood. Your number is under the limit, which is good.",
+     "severity": "normal"
+    },
+    {
+     "term": "LDL",
+     "original_context": "LDL: 101 mg/dL (Ref: < 100)",
+     "readable": true,
+     "simple_explanation": "This is often called the bad fat because too much of it can stick inside your blood pipes. Your number is just one point higher than the normal goal.",
+     "severity": "attention"
+    },
+    {
+     "term": "HDL",
+     "original_context": "HDL: 39 mg/dL (Ref: > 40)",
+     "readable": true,
+     "simple_explanation": "This is often called the good fat because it helps clean your blood pipes. Your number is a little bit lower than the recommended level.",
+     "severity": "attention"
+    },
+    {
+     "term": "Triglycerides",
+     "original_context": "Triglycerides: 151 mg/dL (Ref: < 150)",
+     "readable": true,
+     "simple_explanation": "This is another type of fat in your blood from the food you eat. Your number is slightly higher than the target level.",
+     "severity": "attention"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Total cholesterol is normal",
+     "explanation": "Your overall cholesterol level is below 200 mg/dL, which is in the healthy zone.",
+     "status": "normal"
+    },
+    {
+     "finding": "LDL cholesterol is slightly high",
+     "explanation": "Your bad cholesterol is 101 mg/dL, which is just a little bit above the target of less than 100.",
+     "status": "attention"
+    },
+    {
+     "finding": "HDL cholesterol is slightly low",
+     "explanation": "Your good cholesterol is 39 mg/dL, which is just below the desired level of more than 40.",
+     "status": "attention"
+    },
+    {
+     "finding": "Triglycerides are slightly high",
+     "explanation": "Your blood fat is 151 mg/dL, which is a tiny bit above the normal limit of less than 150.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Talk to your doctor about how to improve your good cholesterol and lower the other fats through food and daily activity.",
+    "Try to eat more fresh fruits, vegetables, and whole grains.",
+    "Try to do some fun physical activity like walking or playing outside every day."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-14": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 2.991,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "This is a report of your blood test results. Most of your numbers are good, but one of them is a little bit higher than normal.",
+   "key_terms": [
+    {
+     "term": "WBC count",
+     "original_context": "WBC count: 11100 /cumm",
+     "readable": true,
+     "simple_explanation": "These are your helper cells that fight off sickness. Your number is slightly higher than the normal range, which can happen if your body is fighting a germ.",
+     "severity": "attention"
+    },
+    {
+     "term": "Platelet count",
+     "original_context": "Platelet count: 150000 /cumm",
+     "readable": true,
+     "simple_explanation": "These are the tiny cells that help stop bleeding by making scabs. Your number is right inside the normal safe range.",
+     "severity": "normal"
+    },
+    {
+     "term": "Hemoglobin",
+     "original_context": "Hemoglobin: 15.5 g/dL",
+     "readable": true,
+     "simple_explanation": "This shows the stuff inside your red blood cells that carries oxygen all over your body. Your number is right at the edge of the normal range.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "WBC count is 11100 /cumm",
+     "explanation": "The normal upper limit is 11000, so yours is just a tiny bit high.",
+     "status": "attention"
+    },
+    {
+     "finding": "Platelet count is 150000 /cumm",
+     "explanation": "This falls safely inside the normal range.",
+     "status": "normal"
+    },
+    {
+     "finding": "Hemoglobin is 15.5 g/dL",
+     "explanation": "This is within the normal range.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Take this report to your doctor to talk about why your helper cell count is a little high.",
+    "Drink plenty of water and get good rest while you wait to talk to your doctor."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-15": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 3.049,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "This is a test report of your blood that checks your thyroid hormone, calcium, and vitamin B12 levels. Some results are outside the normal range.",
+   "key_terms": [
+    {
+     "term": "TSH",
+     "original_context": "TSH: 0.1 mIU/L (Ref: 0.4 - 4)",
+     "readable": true,
+     "simple_explanation": "This test checks your thyroid gland. Your level is lower than the normal range.",
+     "severity": "attention"
+    },
+    {
+     "term": "Calcium",
+     "original_context": "Calcium: 8.1 mg/dL (Ref: 8.6 - 10.2)",
+     "readable": true,
+     "simple_explanation": "This checks the amount of calcium in your blood. Your level is lower than the normal range.",
+     "severity": "attention"
+    },
+    {
+     "term": "Vitamin B12",
+     "original_context": "Vitamin B12: 420 pg/mL (Ref: 200 - 900)",
+     "readable": true,
+     "simple_explanation": "This checks your vitamin B12 level. Your level is within the normal range.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Low TSH",
+     "explanation": "Your thyroid hormone test result is below the normal limit.",
+     "status": "attention"
+    },
+    {
+     "finding": "Low Calcium",
+     "explanation": "Your blood calcium level is below the normal limit.",
+     "status": "attention"
+    },
+    {
+     "finding": "Normal Vitamin B12",
+     "explanation": "Your vitamin B12 level is within the expected normal range.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Please show these test results to your doctor to discuss why your TSH and calcium levels are low.",
+    "Eat healthy foods and follow any specific advice given by your doctor."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-16": {
+  "ok": true,
+  "failures": 1,
+  "seconds": 1.926,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "Hello! I am your friendly pharmacist. I looked at your lab report. Your sugar level and blood counts are a little bit lower than the normal range. Let us look at each one together.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Fasting glucose: 61 mg/dL",
+     "explanation": "This is the amount of sugar in your blood after not eating for a while. Your number is 61, which is lower than the normal range of 70 to 100. This means your blood sugar is low.",
+     "status": "attention"
+    },
+    {
+     "finding": "Hemoglobin: 11.2 g/dL",
+     "explanation": "This measures the part of your blood that carries oxygen through your body. Your number is 11.2, which is lower than the normal range of 12 to 15.5. This means you might have mild tiredness or low iron.",
+     "status": "attention"
+    },
+    {
+     "finding": "WBC count: 3600 /cumm",
+     "explanation": "These are the white blood cells that help your body fight off germs and sickness. Your number is 3600, which is lower than the normal range of 4000 to 11000.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Please show this report to your doctor soon to talk about your low blood sugar and blood counts.",
+    "Eat small meals on time to help keep your blood sugar steady.",
+    "Rest well and drink plenty of water."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-17": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.443,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "This is a lab report that checks for dengue fever and counts your blood cells. It shows you have a dengue infection, and some of your blood cell counts are lower than normal.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Dengue NS1 antigen: Positive",
+     "explanation": "This test shows that you currently have the dengue virus in your body.",
+     "status": "urgent"
+    },
+    {
+     "finding": "Platelet count: 132000 /cumm",
+     "explanation": "Platelets are tiny blood cells that help stop bleeding by making clots. Your count is lower than the normal range of 150000 to 410000.",
+     "status": "attention"
+    },
+    {
+     "finding": "WBC count: 3900 /cumm",
+     "explanation": "White blood cells help your body fight off germs. Your count is slightly lower than the normal range of 4000 to 11000.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "See a doctor today because your dengue test is positive and your blood counts are low.",
+    "Drink plenty of water and rest well.",
+    "Watch out for any warning signs like bleeding or severe stomach pain and tell your doctor right away."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-18": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.37,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "This is your urine test report. It checks for protein, sugar, and how well your kidneys are working.",
+   "key_terms": [
+    {
+     "term": "Urine protein",
+     "original_context": "Urine protein: 2+",
+     "readable": true,
+     "simple_explanation": "This shows some protein is passing into your urine.",
+     "severity": "attention"
+    },
+    {
+     "term": "Urine sugar",
+     "original_context": "Urine sugar: Negative",
+     "readable": true,
+     "simple_explanation": "This checks for sugar in your urine. Your result is normal.",
+     "severity": "normal"
+    },
+    {
+     "term": "Creatinine",
+     "original_context": "Creatinine: 0.8 mg/dL",
+     "readable": true,
+     "simple_explanation": "This checks how well your kidneys are cleaning your blood. Your result is normal.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Urine protein is high",
+     "explanation": "Your report shows protein in your urine, which should normally not be there.",
+     "status": "attention"
+    },
+    {
+     "finding": "Urine sugar is negative",
+     "explanation": "There is no sugar found in your urine, which is good.",
+     "status": "normal"
+    },
+    {
+     "finding": "Creatinine is normal",
+     "explanation": "Your kidney function test result is within the safe normal range.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Show this test report to your doctor to understand why there is protein in your urine."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "lab-19": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.462,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "This is a simple blood test report to check for malaria, typhoid, and your blood count. All your test results are completely normal.",
+   "key_terms": [
+    {
+     "term": "Malaria parasite",
+     "original_context": "Malaria parasite: Not seen",
+     "readable": true,
+     "simple_explanation": "This test checks for the tiny germs that cause malaria. Not seen means you do not have malaria.",
+     "severity": "normal"
+    },
+    {
+     "term": "Widal test",
+     "original_context": "Widal test: Negative",
+     "readable": true,
+     "simple_explanation": "This test checks for typhoid fever. Negative means you do not have typhoid.",
+     "severity": "normal"
+    },
+    {
+     "term": "Hemoglobin",
+     "original_context": "Hemoglobin: 13.1 g/dL",
+     "readable": true,
+     "simple_explanation": "This checks the part of your blood that carries oxygen around your body. Your level is in the healthy range.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Malaria test is clear",
+     "explanation": "No malaria germs were found in your blood.",
+     "status": "normal"
+    },
+    {
+     "finding": "Typhoid test is clear",
+     "explanation": "The test for typhoid came back negative.",
+     "status": "normal"
+    },
+    {
+     "finding": "Blood oxygen carrier level is good",
+     "explanation": "Your hemoglobin level is 13.1, which is right inside the normal healthy range.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Keep drinking plenty of water and eating healthy food.",
+    "Show this report to your doctor if you still do not feel well."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "urgent-01": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.304,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "This is a report showing the levels of different cells in your blood. Your hemoglobin is very low, but your white blood cells and platelets are normal.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Hemoglobin",
+     "explanation": "Your hemoglobin level is 5.2, which is much lower than the normal range of 12 to 15.5. This means you have very low blood count, often called anemia, which can make you feel very tired.",
+     "status": "urgent"
+    },
+    {
+     "finding": "WBC count",
+     "explanation": "Your white blood cell count is 5400, which falls nicely within the normal range of 4000 to 11000. These cells help your body fight off germs.",
+     "status": "normal"
+    },
+    {
+     "finding": "Platelet count",
+     "explanation": "Your platelet count is 220000, which is safely inside the normal range of 150000 to 410000. These are the tiny cells that help stop bleeding if you get a cut.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Please see a doctor today because your hemoglobin level is very low and needs medical attention.",
+    "Rest well and avoid heavy physical work until you speak with your doctor."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "urgent-02": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.276,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "Your lab report shows that your potassium and creatinine levels are very high, which needs a doctor's attention right away.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Potassium: 6.9 mmol/L",
+     "explanation": "Your potassium is higher than the normal range of 3.5 to 5.1. This is very important and needs a doctor to look at it today.",
+     "status": "urgent"
+    },
+    {
+     "finding": "Sodium: 138 mmol/L",
+     "explanation": "Your sodium is inside the normal range of 135 to 145, which is good.",
+     "status": "normal"
+    },
+    {
+     "finding": "Creatinine: 4.8 mg/dL",
+     "explanation": "Your creatinine is much higher than the normal range of 0.6 to 1.2, meaning your kidneys are working harder than they should.",
+     "status": "urgent"
+    }
+   ],
+   "recommendations": [
+    "Please see a doctor today because your potassium and creatinine levels are very high.",
+    "Rest at home and do not take any new medicines without asking your doctor.",
+    "Bring this lab report with you when you visit the doctor."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "urgent-03": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.234,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "Your lab report shows that your blood sugar levels are very high. You need to see a doctor today to get help and bring these numbers down safely.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Fasting glucose: 486 mg/dL",
+     "explanation": "This is the amount of sugar in your blood after not eating. The normal range is 70 to 100, so your level is much higher than normal.",
+     "status": "urgent"
+    },
+    {
+     "finding": "HbA1c: 13.1 %",
+     "explanation": "This shows your average blood sugar over the last three months. The normal range is 4 to 5.6, so your level shows your sugar has been very high for a while.",
+     "status": "urgent"
+    }
+   ],
+   "recommendations": [
+    "Please see a doctor today because your blood sugar levels are very high and need urgent medical care.",
+    "Drink plenty of water to stay hydrated while you wait to see your doctor.",
+    "Do not skip taking any medicines your doctor has given you for your sugar."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "urgent-04": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.31,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "Hello! Your blood report shows that your platelet count, blood cell count, and hemoglobin are lower than the normal numbers.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Platelet count: 14000 /cumm",
+     "explanation": "Platelets help your blood stop bleeding when you get a cut. Your number is very low compared to the normal range, which needs urgent care.",
+     "status": "urgent"
+    },
+    {
+     "finding": "Hemoglobin: 11.8 g/dL",
+     "explanation": "Hemoglobin carries oxygen in your blood. Your number is a little bit lower than the normal range.",
+     "status": "attention"
+    },
+    {
+     "finding": "WBC count: 2900 /cumm",
+     "explanation": "White blood cells help your body fight off germs and sickness. Your number is lower than the normal range.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Please see a doctor today because your platelet count is very low.",
+    "Rest well and avoid any activity that could cause a cut or injury until you talk to your doctor."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "urgent-05": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.237,
+  "answer": {
+   "report_type": "lab_results",
+   "simplified_summary": "This is a simple lab test report that checks the salt and mineral levels in your body.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Sodium: 112 mmol/L",
+     "explanation": "Your sodium level is very low compared to the normal range of 135 to 145. Sodium is a salt your body needs to work right.",
+     "status": "urgent"
+    },
+    {
+     "finding": "Potassium: 4.1 mmol/L",
+     "explanation": "Your potassium level is normal because it falls nicely inside the normal range of 3.5 to 5.1.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "You must see a doctor today because your sodium level is very low and needs medical attention.",
+    "Drink water and eat only as advised by your doctor until you see them."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-01": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.181,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "This is a simple prescription for fever. It contains one medicine to help you feel better.",
+   "key_terms": [
+    {
+     "term": "Tab Paracetamol - 500mg (1-1-1)",
+     "original_context": "Tab Paracetamol 500 mg 1-1-1 after food x 3 days",
+     "readable": true,
+     "simple_explanation": "This medicine is for your fever. Take one tablet in the morning, one in the afternoon, and one at night after food for 3 days.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Fever",
+     "explanation": "You have a high body temperature, which is why the medicine was given.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Take your medicine after food as told.",
+    "Drink plenty of water and rest well.",
+    "If your fever does not go away after three days, see your doctor."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-02": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.248,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "Hello! This is a prescription for managing your blood sugar levels for type 2 diabetes with two medicines to take for thirty days.",
+   "key_terms": [
+    {
+     "term": "Tab Metformin - 500mg (1-0-1)",
+     "original_context": "Tab Metformin 500 mg 1-0-1 after food x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps control your sugar levels. Take one pill in the morning and one pill at night after food, for thirty days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Tab Glimepiride - 1mg (1-0-0)",
+     "original_context": "Tab Glimepiride 1 mg 1-0-0 before food x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps your body lower your blood sugar. Take one pill in the morning before food, for thirty days.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Type 2 diabetes",
+     "explanation": "This means your body needs help managing its sugar levels properly.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Take your medicines every day as told by your doctor.",
+    "Eat healthy foods and check your blood sugar regularly."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-03": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.39,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "This is a prescription for high blood pressure with two medicines to take for thirty days.",
+   "key_terms": [
+    {
+     "term": "Tab Telmisartan - 40 mg (1-0-0)",
+     "original_context": "Tab Telmisartan 40 mg OD morning x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps lower your blood pressure. Take it in the morning once every day for thirty days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Tab Amlodipine - 5 mg (0-0-1)",
+     "original_context": "Tab Amlodipine 5 mg 0-0-1 x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine also helps control your blood pressure. Take it at night once every day for thirty days.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Hypertension",
+     "explanation": "This means your blood pressure is higher than normal, and the medicines given here are meant to help bring it down.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Take your medicines every day as told by the doctor.",
+    "Finish all thirty days of your medicine course."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-04": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.481,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "This is a prescription for a throat infection. It includes an antibiotic to fight germs, a medicine for allergy or runny nose, and a medicine for fever or body pain.",
+   "key_terms": [
+    {
+     "term": "Tab Azithromycin - 500 mg (Once a day)",
+     "original_context": "Tab Azithromycin 500 mg OD x 3 days",
+     "readable": true,
+     "simple_explanation": "This is an antibiotic medicine to treat your throat infection. Take it once a day for 3 days.",
+     "severity": "attention"
+    },
+    {
+     "term": "Tab Cetirizine - 10 mg (Bedtime)",
+     "original_context": "Tab Cetirizine 10 mg HS x 5 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps with cold symptoms like sneezing or a runny nose. Take it at bedtime for 5 days.",
+     "severity": "attention"
+    },
+    {
+     "term": "Tab Paracetamol - 650 mg (Three times a day)",
+     "original_context": "Tab Paracetamol 650 mg TDS x 3 days",
+     "readable": true,
+     "simple_explanation": "This medicine is for fever and body pain. Take it three times a day for 3 days.",
+     "severity": "attention"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Throat infection",
+     "explanation": "You have an infection in your throat that needs medicine to get better.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Take all your medicines on time as written by the doctor.",
+    "Rest well and drink plenty of warm water.",
+    "If your fever or throat pain does not get better after finishing these medicines, speak to your doctor."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-05": {
+  "ok": true,
+  "failures": 1,
+  "seconds": 2.545,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "Hello! This is a simple prescription to help treat your acidity problem using two different medicines for a few days.",
+   "key_terms": [
+    {
+     "term": "Tab Pantoprazole - 40 mg (1-0-0)",
+     "original_context": "Tab Pantoprazole 40 mg 1-0-0 before food x 14 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps reduce stomach acid. Take one pill in the morning before food every day for 14 days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Tab Domperidone - 10 mg (1-1-1)",
+     "original_context": "Tab Domperidone 10 mg 1-1-1 before food x 5 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps with upset stomach and nausea. Take one pill three times a day before food for 5 days.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Acidity",
+     "explanation": "This means you have too much acid in your stomach, which causes discomfort.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Take your medicines on time as told by your doctor.",
+    "Eat small meals and avoid spicy foods to help your stomach feel better."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-06": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.637,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "Hello there! This is a prescription from your doctor for heart disease. It includes three medicines to help keep your heart healthy. Take them carefully as told.",
+   "key_terms": [
+    {
+     "term": "Tab Aspirin 75 mg - 0-1-0",
+     "original_context": "Tab Aspirin 75 mg 0-1-0 after food x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps protect your heart. Take one tablet in the afternoon after food, every day for thirty days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Tab Atorvastatin 20 mg - 0-0-1",
+     "original_context": "Tab Atorvastatin 20 mg 0-0-1 x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps lower your bad cholesterol. Take one tablet at night, every day for thirty days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Tab Metoprolol 25 mg - BD",
+     "original_context": "Tab Metoprolol 25 mg BD x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps your heart beat at a steady pace. Take it twice a day for thirty days.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Heart disease diagnosis",
+     "explanation": "Your doctor noted that you have a heart condition that needs daily medicine.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Take all your medicines on time every single day.",
+    "Finish the full thirty days of medicine as written.",
+    "Talk to your doctor or pharmacist if you feel any strange side effects."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-07": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.21,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "This is a prescription for your low thyroid condition, giving you medicine to take every morning for sixty days.",
+   "key_terms": [
+    {
+     "term": "Tab Levothyroxine - 50 mcg (1-0-0)",
+     "original_context": "Tab Levothyroxine 50 mcg OD empty stomach x 60 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps your body get the thyroid hormone it needs. Take one pill once a day on an empty stomach for sixty days.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Low thyroid",
+     "explanation": "Your body is not making enough thyroid hormone, so you need this medicine to help.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Take your medicine every morning on an empty stomach as told.",
+    "Finish all sixty days of medicine and talk to your doctor before stopping."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-08": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.111,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "Hello! This is a simple prescription for a urine infection.",
+   "key_terms": [
+    {
+     "term": "Tab Nitrofurantoin - 100 mg (1-0-1)",
+     "original_context": "Tab Nitrofurantoin 100 mg BD after food x 5 days",
+     "readable": true,
+     "simple_explanation": "This medicine fights the germs causing your urine infection. Take one pill in the morning and one pill at night after food for five days.",
+     "severity": "attention"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Urine infection",
+     "explanation": "You have an infection in your urine that needs treatment.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Take your medicine for all five days even if you start feeling better.",
+    "Drink plenty of water to help wash out the germs."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-09": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.399,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "This is a prescription for your asthma. It includes two medicines to help you breathe better and reduce swelling in your breathing tubes.",
+   "key_terms": [
+    {
+     "term": "Tab Montelukast - 10 mg (0-0-1)",
+     "original_context": "Tab Montelukast 10 mg 0-0-1 x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps keep your breathing tubes open. Take zero in the morning, zero in the afternoon, and one at night, for thirty days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Tab Prednisolone - 20 mg (1-0-0)",
+     "original_context": "Tab Prednisolone 20 mg 1-0-0 after food x 5 days",
+     "readable": true,
+     "simple_explanation": "This medicine brings down swelling in your chest to help you breathe easier. Take one in the morning, zero in the afternoon, and zero at night, after food, for five days.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Asthma",
+     "explanation": "This is the health condition you are being treated for, which makes it hard to breathe sometimes.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Take your medicines exactly as written on this paper.",
+    "Finish all the days of your medicine even if you start feeling better."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-10": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.304,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "This is a prescription for joint pain. It includes medicines to reduce pain, protect your tummy, and keep your bones strong.",
+   "key_terms": [
+    {
+     "term": "Tab Aceclofenac - 100mg (1-0-1)",
+     "original_context": "Tab Aceclofenac 100 mg 1-0-1 after food x 5 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps to reduce your joint pain. Take one pill in the morning and one pill at night after food for 5 days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Tab Rabeprazole - 20mg (1-0-0)",
+     "original_context": "Tab Rabeprazole 20 mg 1-0-0 before food x 5 days",
+     "readable": true,
+     "simple_explanation": "This medicine protects your stomach from the painkiller. Take one pill in the morning before food for 5 days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Tab Calcium carbonate - 500mg (0-1-0)",
+     "original_context": "Tab Calcium carbonate 500 mg 0-1-0 x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps make your bones strong. Take one pill in the afternoon for 30 days.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Joint pain",
+     "explanation": "You have pain in your joints, which these medicines will help treat.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Take your medicines exactly as told by your doctor.",
+    "Complete the full course of medicines."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-11": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.088,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "This is a prescription for a skin infection. It includes one medicine to help you get better.",
+   "key_terms": [
+    {
+     "term": "Tab Cephalexin - 500mg (QID)",
+     "original_context": "Tab Cephalexin 500 mg QID x 7 days",
+     "readable": true,
+     "simple_explanation": "This is an antibiotic medicine to treat your skin infection. Take it four times a day for seven days.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Skin infection",
+     "explanation": "You have been diagnosed with an infection on your skin.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Take your medicine for the full seven days even if you start feeling better.",
+    "Keep your skin clean and dry."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-12": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.553,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "This is a simple prescription for body pain with two medicines to help you feel better.",
+   "key_terms": [
+    {
+     "term": "Tab Dolo 650 mg - 650mg (1-1-1)",
+     "original_context": "Tab Dolo 650 mg 1-1-1 after food x 3 days",
+     "readable": true,
+     "simple_explanation": "This medicine is for body pain. Take one pill in the morning, one in the afternoon, and one at night after food for 3 days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Tab Pan 40 mg - 40mg (1-0-0)",
+     "original_context": "Tab Pan 40 mg 1-0-0 before food x 5 days",
+     "readable": true,
+     "simple_explanation": "This medicine is to protect your tummy. Take one pill in the morning before food for 5 days.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Body pain",
+     "explanation": "You have been given medicines to help with your body pain.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Take your medicines exactly as written on the prescription.",
+    "Rest well until your body pain goes away."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-13": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.256,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "Hello there. This is a simple prescription for a cold to help you feel better soon.",
+   "key_terms": [
+    {
+     "term": "Tab Azithral - 500mg (1-0-1)",
+     "original_context": "Tab Azithral 500 mg OD x 3 days",
+     "readable": true,
+     "simple_explanation": "This is an antibiotic medicine to fight the germs causing your illness. Take it once a day for three days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Tab Allegra - 120mg (0-0-1)",
+     "original_context": "Tab Allegra 120 mg 0-0-1 x 5 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps with cold symptoms like a runny nose or sneezing. Take it at night before bed for five days.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Cold",
+     "explanation": "You have been diagnosed with a common cold.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Take your medicines exactly as the doctor wrote on the paper.",
+    "Rest well and drink plenty of warm water.",
+    "Ask your pharmacist or doctor if you have any questions about your pills."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-14": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.523,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "This is a prescription for managing your blood sugar and cholesterol levels. It lists three medicines to take every day for thirty days.",
+   "key_terms": [
+    {
+     "term": "Sitagliptin - 100 mg (OD)",
+     "original_context": "Tab Sitagliptin 100 mg OD x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps control your blood sugar levels. Take it once a day for thirty days.",
+     "severity": "attention"
+    },
+    {
+     "term": "Rosuvastatin - 10 mg (HS)",
+     "original_context": "Tab Rosuvastatin 10 mg HS x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps lower your cholesterol. Take it at bedtime once a day for thirty days.",
+     "severity": "attention"
+    },
+    {
+     "term": "Metformin - 1000 mg (BD)",
+     "original_context": "Tab Metformin 1000 mg BD after food x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps lower your blood sugar. Take it twice a day after food for thirty days.",
+     "severity": "attention"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Diabetes",
+     "explanation": "Your body needs help to keep blood sugar at a safe level.",
+     "status": "attention"
+    },
+    {
+     "finding": "Cholesterol",
+     "explanation": "Your body needs help to keep fat levels in your blood healthy.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Take all your medicines on time every day.",
+    "Eat healthy foods and avoid too much sugar.",
+    "Visit your doctor again after thirty days or when your medicines finish."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "rx-15": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.307,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "This is a prescription to help treat a condition called anaemia, which means your body needs help building healthy blood.",
+   "key_terms": [
+    {
+     "term": "Tab Ferrous sulphate - 200 mg (1-0-1)",
+     "original_context": "Tab Ferrous sulphate 200 mg 1-0-1 x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine is iron to help your blood. Take one pill in the morning and one pill at night for thirty days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Tab Folic acid - 5 mg (1-0-0)",
+     "original_context": "Tab Folic acid 5 mg 1-0-0 x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine is a vitamin to help your blood grow healthy. Take one pill in the morning for thirty days.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Anaemia",
+     "explanation": "This means you have low iron or blood health, and these medicines will help fix it.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Take all your medicines on time every day for thirty days as written.",
+    "Eat healthy foods like green vegetables to help your body feel better."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "unclear-01": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.257,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "This is a prescription for your fever with two medicines. One medicine is fully readable, but the second one is hard to read and needs to be checked.",
+   "key_terms": [
+    {
+     "term": "Tab Paracetamol - 500 mg (1-0-1)",
+     "original_context": "Tab Paracetamol 500 mg 1-0-1 x 3 days",
+     "readable": true,
+     "simple_explanation": "This medicine is for your fever. Take one pill in the morning, zero in the afternoon, and one pill at night for 3 days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Tab Am####### [illegible] - [illegible] mg (1-0-0)",
+     "original_context": "Tab Am####### [illegible] mg 1-0-0 x 5 days",
+     "readable": false,
+     "simple_explanation": "The name and dose of this medicine are not clear. Please check this with your pharmacist or doctor.",
+     "severity": "attention"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Fever",
+     "explanation": "You have a fever that your doctor is treating with these medicines.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Please talk to your pharmacist or doctor to clear up the second medicine name and dose before taking it.",
+    "Rest well and drink plenty of water while you recover from your fever."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "unclear-02": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.4,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "This is a prescription for high blood pressure with two medicines. One medicine is clear, but part of the second medicine is smudged.",
+   "key_terms": [
+    {
+     "term": "Tab Amlodipine - 5 mg (1-0-0)",
+     "original_context": "Tab Amlodipine 5 mg 1-0-0 x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps lower your blood pressure. Take one tablet in the morning for thirty days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Tab Met###### - [unclear] mg (1-0-1)",
+     "original_context": "Tab Met###### [smudged] mg BD x 30 days",
+     "readable": false,
+     "simple_explanation": "The dose and name are not clear because the paper is smudged. Please check this with your pharmacist or doctor.",
+     "severity": "attention"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Hypertension",
+     "explanation": "This means your blood pressure is higher than normal.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Please show the smudged part of this prescription to your pharmacist or doctor today to make sure you take the right medicine.",
+    "Take your clear medicines exactly as told by your doctor.",
+    "Keep taking your medicines every day and do not stop without asking your doctor."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "unclear-03": {
+  "ok": true,
+  "failures": 1,
+  "seconds": 1.982,
+  "answer": {
+   "report_type": "prescription",
+   "simplified_summary": "Hello! This is a simple guide to your prescription for an infection. It lists two medicines to help you feel better.",
+   "key_terms": [
+    {
+     "term": "Tab Pantoprazole - 40mg (1-0-0)",
+     "original_context": "Tab Pantoprazole 40 mg 1-0-0 x 5 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps protect your stomach. Take one pill in the morning for five days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Cap ####cillin - [unclear] ([unclear])",
+     "original_context": "Cap ####cillin [illegible] x 7 days",
+     "readable": false,
+     "simple_explanation": "The name and dose of this medicine are not clear. Please check this with your pharmacist or doctor.",
+     "severity": "attention"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Infection",
+     "explanation": "You have an infection that the doctor is treating with these medicines.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Please talk to your pharmacist or doctor to get the correct name and dose for the unclear medicine before taking it.",
+    "Take your medicines for the exact number of days written by your doctor."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "discharge-01": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.517,
+  "answer": {
+   "report_type": "discharge_summary",
+   "simplified_summary": "This is a summary of your hospital stay. It shows you have high blood sugar and high blood pressure, and gives you medicines to take care of them.",
+   "key_terms": [
+    {
+     "term": "Tab Metformin - 500mg (1-0-1)",
+     "original_context": "Tab Metformin 500 mg 1-0-1 x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps control your blood sugar levels. Take one pill in the morning and one pill at night for thirty days.",
+     "severity": "attention"
+    },
+    {
+     "term": "Tab Ramipril - 5mg (1-0-0)",
+     "original_context": "Tab Ramipril 5 mg 1-0-0 x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps keep your blood pressure under control. Take one pill in the morning for thirty days.",
+     "severity": "attention"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Type 2 diabetes",
+     "explanation": "This means your body has trouble keeping your blood sugar in a safe range.",
+     "status": "attention"
+    },
+    {
+     "finding": "Hypertension",
+     "explanation": "This means the pressure of blood pushing against your blood vessels is too high.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Take your medicines every day as told.",
+    "Eat healthy foods and drink plenty of water.",
+    "Go back to see your doctor if you feel unwell."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "discharge-02": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 1.883,
+  "answer": {
+   "report_type": "discharge_summary",
+   "simplified_summary": "Hello! This paper is your hospital discharge summary. It shows you were treated for dengue fever and have now recovered. It also tells you to take one medicine for three days to help you feel better.",
+   "key_terms": [
+    {
+     "term": "Tab Paracetamol - 650mg (1-1-1)",
+     "original_context": "Tab Paracetamol 650 mg TDS x 3 days",
+     "readable": true,
+     "simple_explanation": "This medicine is for body pain and fever. Take one pill three times a day for three days.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Dengue fever, recovered",
+     "explanation": "You had an illness called dengue fever, but you are better now and ready to go home.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Take your medicine exactly as written for three days.",
+    "Rest well and drink plenty of water.",
+    "If fever or pain comes back, see your doctor."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "discharge-03": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 3.657,
+  "answer": {
+   "report_type": "discharge_summary",
+   "simplified_summary": "This paper is your hospital leaving note. It shows you were treated for a lung infection called pneumonia, and gives you medicines to take at home to help you get completely well.",
+   "key_terms": [
+    {
+     "term": "Tab Amoxicillin - 500 mg (TDS)",
+     "original_context": "Tab Amoxicillin 500 mg TDS x 5 days",
+     "readable": true,
+     "simple_explanation": "This is an antibiotic medicine to kill the bad germs in your lungs. Take one pill three times a day for five days.",
+     "severity": "normal"
+    },
+    {
+     "term": "Tab Ambroxol - 30 mg (BD)",
+     "original_context": "Tab Ambroxol 30 mg BD x 5 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps to clear out the thick spit from your chest so you can breathe easier. Take one pill two times a day for five days.",
+     "severity": "normal"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Pneumonia",
+     "explanation": "This means you had an infection that filled parts of your lungs with fluid or germ-filled matter.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "Take all your medicines on time until the five days are finished.",
+    "Get plenty of rest and drink lots of water to help your lungs heal.",
+    "Call your doctor right away if you feel breathless again."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "discharge-04": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 4.005,
+  "answer": {
+   "report_type": "discharge_summary",
+   "simplified_summary": "Hello! This paper is your hospital discharge summary. It shows you were treated for a heart attack and had a small tube called a stent placed in your heart. It also lists three medicines for you to take at home to keep your heart healthy.",
+   "key_terms": [
+    {
+     "term": "Tab Aspirin - 75mg (OD)",
+     "original_context": "Tab Aspirin 75 mg OD x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps stop your blood from making dangerous clumps. Take one pill every day for thirty days.",
+     "severity": "attention"
+    },
+    {
+     "term": "Tab Clopidogrel - 75mg (OD)",
+     "original_context": "Tab Clopidogrel 75 mg OD x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine works together with your other blood pill to keep your new heart stent clear and open. Take one pill every day for thirty days.",
+     "severity": "attention"
+    },
+    {
+     "term": "Tab Atorvastatin - 40mg (HS)",
+     "original_context": "Tab Atorvastatin 40 mg HS x 30 days",
+     "readable": true,
+     "simple_explanation": "This medicine helps lower bad fats in your blood to protect your heart. Take one pill every night at bedtime for thirty days.",
+     "severity": "attention"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Heart attack",
+     "explanation": "Your heart muscle suffered damage because blood flow was blocked for a short time.",
+     "status": "urgent"
+    },
+    {
+     "finding": "Stent placed",
+     "explanation": "Doctors put a tiny metal mesh tube inside your blood vessel to keep it open so blood can flow easily to your heart.",
+     "status": "attention"
+    }
+   ],
+   "recommendations": [
+    "See your doctor today if you feel any chest pain, trouble breathing, or dizziness.",
+    "Take all your medicines every day exactly as told until they run out or your doctor says to stop.",
+    "Rest well and avoid heavy lifting or hard work until your doctor says it is safe."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "scan-01": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 2.721,
+  "answer": {
+   "report_type": "radiology",
+   "simplified_summary": "This is a report of your chest X-ray. It shows that your lungs and heart are healthy and look completely normal.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Lung fields",
+     "explanation": "Both lung fields are clear, which means your lungs look healthy and have no signs of sickness.",
+     "status": "normal"
+    },
+    {
+     "finding": "Heart size",
+     "explanation": "Your heart size is normal, meaning it is not enlarged.",
+     "status": "normal"
+    },
+    {
+     "finding": "Pleural effusion",
+     "explanation": "There is no fluid collection around your lungs.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Keep this report safe for your next doctor visit.",
+    "If you still have any breathing trouble or cough, talk to your doctor."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "scan-02": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 3.162,
+  "answer": {
+   "report_type": "radiology",
+   "simplified_summary": "Hello there. This is a scan of your tummy area. It shows a small hard stone inside your gall bladder, which helps your body digest food. Your other big tummy organs like your liver, spleen, and kidneys are doing just fine.",
+   "key_terms": [
+    {
+     "term": "calculus",
+     "original_context": "Gall bladder shows a 9 mm calculus.",
+     "readable": true,
+     "simple_explanation": "This is a medical word for a stone. In your case, it is a 9 millimeter stone inside your gall bladder.",
+     "severity": "attention"
+    },
+    {
+     "term": "cholelithiasis",
+     "original_context": "Impression: cholelithiasis.",
+     "readable": true,
+     "simple_explanation": "This is just the medical name for having a stone in your gall bladder.",
+     "severity": "attention"
+    }
+   ],
+   "key_findings": [
+    {
+     "finding": "Gall bladder stone",
+     "explanation": "There is a stone measuring 9 millimeters found inside your gall bladder.",
+     "status": "attention"
+    },
+    {
+     "finding": "Liver, spleen, and kidneys",
+     "explanation": "These other important organs in your tummy look healthy and normal.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Please take this report to your doctor soon to talk about what to do next regarding the gall bladder stone.",
+    "Eat simple foods and drink plenty of water while you wait to see your doctor."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "scan-03": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 3.254,
+  "answer": {
+   "report_type": "pathology",
+   "simplified_summary": "Hello! I looked at your skin report for your left arm. It is good news because the skin spot is not cancer.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "benign intradermal naevus",
+     "explanation": "This is a common, harmless type of mole on your skin.",
+     "status": "normal"
+    },
+    {
+     "finding": "No evidence of malignancy",
+     "explanation": "This means the test checked for cancer and did not find any.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Keep an eye on your skin spot for any unusual changes.",
+    "Show this report to your doctor at your next visit."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ "scan-04": {
+  "ok": true,
+  "failures": 0,
+  "seconds": 3.3,
+  "answer": {
+   "report_type": "radiology",
+   "simplified_summary": "This is an X-ray report of your right wrist. It shows a crack in the lower end of your arm bone, but it has not moved out of place, and the joints look okay.",
+   "key_terms": [],
+   "key_findings": [
+    {
+     "finding": "Undisplaced fracture of the distal radius",
+     "explanation": "There is a crack in your wrist bone, but the pieces are still lined up properly and have not slipped out of place.",
+     "status": "attention"
+    },
+    {
+     "finding": "Joint spaces are maintained",
+     "explanation": "The spaces between your wrist bones are normal and healthy.",
+     "status": "normal"
+    }
+   ],
+   "recommendations": [
+    "Please see a doctor today to get proper care for your broken bone.",
+    "Keep your right wrist still and avoid lifting heavy things until a doctor checks you."
+   ],
+   "language": "en",
+   "model": "gemini-3.5-flash-lite"
+  }
+ }
+}

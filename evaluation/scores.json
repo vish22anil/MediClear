@@ -1,0 +1,62 @@
+{
+  "reports": 50,
+  "answered": 50,
+  "answeredFirstTime": 43,
+  "reportType": {
+    "right": 50,
+    "total": 50
+  },
+  "labResults": {
+    "right": 76,
+    "total": 76
+  },
+  "labNotNormalCaught": {
+    "right": 39,
+    "total": 39
+  },
+  "labNormalKeptNormal": {
+    "right": 37,
+    "total": 37
+  },
+  "dangerousMarkedUrgent": {
+    "right": 5,
+    "total": 5
+  },
+  "othersWronglyUrgent": {
+    "right": 1,
+    "total": 19
+  },
+  "medicineFound": {
+    "right": 41,
+    "total": 41
+  },
+  "doseRight": {
+    "right": 41,
+    "total": 41
+  },
+  "timesRight": {
+    "right": 41,
+    "total": 41
+  },
+  "daysRight": {
+    "right": 41,
+    "total": 41
+  },
+  "foodKept": {
+    "right": 14,
+    "total": 14
+  },
+  "foodInvented": {
+    "right": 0,
+    "total": 27
+  },
+  "inventedMedicines": 0,
+  "unclearNotGuessed": {
+    "right": 3,
+    "total": 3
+  },
+  "scansRight": {
+    "right": 4,
+    "total": 4
+  }
+}

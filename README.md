@@ -120,7 +120,7 @@ Sign-in uses Firebase. For your own copy, create a free Firebase project and fil
 
 - MediClear helps you understand a report. It does not replace a doctor or pharmacist.
 - Reports are sent to Google Gemini. On its free plan Google may use that data to improve its products, so hide names and use sample reports when testing.
-- The scores above are for our medicine finder. The explanations written by Gemini have not been scored yet.
+- We also tested the whole app on [50 made-up reports](evaluation/README.md). Lab results and medicines were all read correctly, but these were typed and clear. Photos and handwriting have not been scored.
 
 ## What's next
 
