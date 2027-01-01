@@ -30,6 +30,10 @@ describe('overallSeverity', () => {
     ).toBe('urgent');
   });
 
+  it('does not call an unreadable medicine normal', () => {
+    expect(overallSeverity({ key_terms: [{ severity: 'normal', readable: false }] })).toBe('attention');
+  });
+
   it('is normal only when every item is normal', () => {
     expect(overallSeverity({ key_findings: [{ status: 'normal' }] })).toBe('normal');
     expect(overallSeverity({ key_findings: [], key_terms: [] })).toBe('attention');

@@ -35,10 +35,16 @@ export function normalizeSeverity(value) {
   return Object.hasOwn(ALIASES, key) ? ALIASES[key] : 'attention';
 }
 
+// A medicine we could not read is never "Normal".
+export function termSeverity(term) {
+  const level = normalizeSeverity(term.severity);
+  return term.readable === false && level === 'normal' ? 'attention' : level;
+}
+
 export function overallSeverity(report) {
   const levels = [
     ...(report?.key_findings || []).map((item) => normalizeSeverity(item.status)),
-    ...(report?.key_terms || []).map((item) => normalizeSeverity(item.severity)),
+    ...(report?.key_terms || []).map((item) => termSeverity(item)),
   ];
   // Nothing was found in the report, so there is nothing to call normal.
   if (levels.length === 0) return 'attention';

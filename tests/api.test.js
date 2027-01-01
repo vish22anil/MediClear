@@ -67,6 +67,14 @@ describe('analyze', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('tells the AI to flag what it cannot read', async () => {
+    geminiSays(JSON.stringify(REPORT));
+    await send(analyze, { file: { mimeType: 'image/jpeg', data: 'AAAA' } });
+    const sent = sentToGemini();
+    expect(sent.systemInstruction.parts[0].text).toMatch(/never guess a medicine/i);
+    expect(sent.generationConfig.responseSchema.properties.key_terms.items.required).toContain('readable');
+  });
+
   it.each(['not json', '{"simplified_summary":"Hi"}', 'null'])('explains a broken AI answer', async (text) => {
     geminiSays(text);
     const response = await send(analyze, { text: 'Hb 9.1' });

@@ -1,9 +1,9 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen } from 'lucide-react';
+import { AlertTriangle, BookOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { SEVERITY_BADGES, SEVERITY_LABELS, normalizeSeverity } from '@/utils/severity';
+import { SEVERITY_BADGES, SEVERITY_LABELS, termSeverity } from '@/utils/severity';
 
 export default function KeyTermsList({ terms }) {
   if (!terms || terms.length === 0) return null;
@@ -21,7 +21,7 @@ export default function KeyTermsList({ terms }) {
       <CardContent>
         <div className="space-y-3">
           {terms.map((item, index) => {
-            const level = normalizeSeverity(item.severity);
+            const level = termSeverity(item);
             return (
               <motion.div
                 key={index}
@@ -41,6 +41,12 @@ export default function KeyTermsList({ terms }) {
                 {item.original_context && (
                   <p className="text-xs text-muted-foreground italic">
                     "{item.original_context}"
+                  </p>
+                )}
+                {item.readable === false && (
+                  <p className="flex items-start gap-2 text-sm font-medium text-yellow-700 dark:text-yellow-500">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    We could not read this clearly. Ask your pharmacist or doctor before taking it.
                   </p>
                 )}
                 <p className="text-sm text-foreground/80 leading-relaxed">
