@@ -4,9 +4,10 @@ const DEFAULT_MODEL = 'gemini-3.8-flash';
 const TIMEOUT_MS = 55_000;
 
 export class ApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, code) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -41,11 +42,16 @@ export async function askGemini({ system, contents, schema }) {
   }
 
   if (!response.ok) {
-    console.error('Gemini error:', response.status, data.error?.status);
+    const reason = data.error?.details?.find((item) => item.reason)?.reason;
+    const code = reason || data.error?.status || `HTTP_${response.status}`;
+    console.error('Gemini error:', response.status, code);
     if (response.status === 429 || response.status === 503) {
       throw new ApiError(503, 'The AI is busy right now. Please wait a minute and try again.');
     }
-    throw new ApiError(502, 'The AI could not be reached. Please try again later.');
+    if (response.status === 401 || response.status === 403 || code.startsWith('API_KEY')) {
+      throw new ApiError(503, 'The AI is switched off until the site owner adds a new key.', code);
+    }
+    throw new ApiError(502, 'The AI could not be reached. Please try again later.', code);
   }
 
   const text = (data.candidates?.[0]?.content?.parts || [])

@@ -46,7 +46,7 @@ export function jsonRoute(handler) {
       return Response.json(await handler(body || {}));
     } catch (error) {
       if (error instanceof ApiError) {
-        return Response.json({ error: error.message }, { status: error.status });
+        return Response.json({ error: error.message, code: error.code }, { status: error.status });
       }
       console.error(error);
       return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500 });

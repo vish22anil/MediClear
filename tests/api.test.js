@@ -81,6 +81,17 @@ describe('analyze', () => {
     expect((await response.json()).error).toMatch(/busy/);
   });
 
+  it('says the key needs replacing when Google refuses it', async () => {
+    fetch.mockImplementation(async () =>
+      Response.json({ error: { status: 'PERMISSION_DENIED', message: 'private detail' } }, { status: 403 })
+    );
+    const response = await send(analyze, { text: 'Hb 9.1' });
+    const body = await response.text();
+    expect(response.status).toBe(503);
+    expect(body).toContain('PERMISSION_DENIED');
+    expect(body).not.toContain('private detail');
+  });
+
   it('says so when no key is set', async () => {
     vi.stubEnv('GEMINI_API_KEY', '');
     vi.stubEnv('VITE_GEMINI_API_KEY', '');
