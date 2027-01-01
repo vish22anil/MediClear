@@ -57,7 +57,7 @@ Import the repository in Vercel and add `GEMINI_API_KEY` under Settings > Enviro
 
 - MediClear helps you understand a report. It does not replace a doctor or pharmacist.
 - Reports are sent to Google Gemini to be explained. On Gemini's free plan Google may use that data to improve its products, so please hide names and use sample reports when testing.
-- We have not measured accuracy yet. `pipelines/` and `training/` are early outlines for our own medical model and are not used by the site.
+- We have not measured accuracy yet. Our own medicine and disease finder is in [`training/`](training/README.md), but the site does not use it yet.
 
 ## Made by
 
