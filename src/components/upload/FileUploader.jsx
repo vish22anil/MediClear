@@ -75,13 +75,13 @@ export default function FileUploader({ file, onFileSelect, onRemove }) {
               Drop your medical report here
             </p>
             <p className="text-xs text-muted-foreground">
-              PDF, images, or text files • Max 10MB
+              PDF (up to 3 MB), photo or text file
             </p>
             <input
               id="file-upload"
               type="file"
               className="hidden"
-              accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.doc,.docx"
+              accept=".pdf,.png,.jpg,.jpeg,.webp,.txt"
               onChange={handleFileInput}
             />
           </motion.label>

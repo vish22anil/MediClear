@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, Mic, MicOff, Image as ImageIcon, Loader2, Edit3, Trash2, MapPin, Phone } from 'lucide-react';
-import { GoogleGenerativeAI } from '@google/generative-ai';
-import { getAuraSystemPrompt } from '../../lib/auraSystemPrompt';
+import { askAura } from '../../api/mediclear';
+import { shrinkImage } from '../../utils/prepareFile';
 
 const NEARBY_HOSPITALS = {
   "Hyderabad": [
@@ -18,13 +18,6 @@ const NEARBY_HOSPITALS = {
   ]
 };
 
-let genAI;
-try {
-  genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
-} catch (e) {
-  console.warn('Gemini API key missing. Aura will not work properly.');
-}
-
 export function AuraAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   
@@ -37,6 +30,7 @@ export function AuraAssistant() {
     }
     return [{ 
       role: 'model', 
+      local: true,
       text: "Hi, I'm Aura. Are you or someone else experiencing a health issue? Tell me or show me a photo, and I'll give you immediate advice on what to do right now." 
     }];
   });
@@ -81,12 +75,13 @@ export function AuraAssistant() {
     }
   };
 
-  const handleImageUpload = (e) => {
+  const handleImageUpload = async (e) => {
     const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => setSelectedImage(reader.result);
-      reader.readAsDataURL(file);
+    if (!file) return;
+    try {
+      setSelectedImage(await shrinkImage(file, 1200));
+    } catch (error) {
+      alert(error.message);
     }
   };
 
@@ -110,11 +105,6 @@ export function AuraAssistant() {
 
   const handleSend = async () => {
     if (!inputText.trim() && !selectedImage) return;
-    if (!genAI) {
-      setMessages(prev => [...prev, { role: 'model', text: "System is not initialized. Please check API Key."}]);
-      return;
-    }
-
     const textToSend = inputText;
     const imageToSend = selectedImage;
     const userMessage = { role: 'user', text: textToSend, image: imageToSend };
@@ -128,59 +118,15 @@ export function AuraAssistant() {
     setIsLoading(true);
 
     try {
-      const model = genAI.getGenerativeModel({ 
-        model: "gemini-2.5-flash", 
-        systemInstruction: getAuraSystemPrompt() 
-      });
-
-      const contents = [];
-      for (const msg of messages) {
-        if (msg.role === 'model' && (msg.text.includes("I'm having trouble connecting") || msg.text.includes("Hi, I'm Aura"))) {
-          continue; 
-        }
-        
-        const parts = [];
-        if (msg.text) parts.push({ text: msg.text });
-        if (msg.image) {
-          const base64Data = msg.image.split(',')[1];
-          const mimeType = msg.image.match(/[^:]\w+\/[\w-+\d.]+(?=;|,)/)[0];
-          parts.push({ inlineData: { data: base64Data, mimeType } });
-        }
-        
-        if (contents.length === 0 && msg.role === 'model') continue; 
-        if (contents.length > 0 && contents[contents.length-1].role === msg.role) continue; 
-        
-        // Remove empty turns which causes errors
-        if (parts.length > 0) {
-           contents.push({ role: msg.role, parts });
-        }
-      }
-
-      if (contents.length > 0 && contents[contents.length - 1].role === 'user') {
-        contents.pop(); 
-      }
-
-      const currentParts = [];
-      if (textToSend) currentParts.push({ text: textToSend });
-      if (imageToSend) {
-        const base64Data = imageToSend.split(',')[1];
-        const mimeType = imageToSend.match(/[^:]\w+\/[\w-+\d.]+(?=;|,)/)[0];
-        currentParts.push({ inlineData: { data: base64Data, mimeType } });
-      }
-      
-      if (currentParts.length > 0) {
-         contents.push({ role: 'user', parts: currentParts });
-      }
-
-      const result = await model.generateContent({ contents });
-      const responseText = result.response.text();
+      const history = messages.filter((msg) => !msg.local).map((msg) => ({ role: msg.role, text: msg.text }));
+      const responseText = await askAura([...history, userMessage]);
       
       setMessages(prev => [...prev, { role: 'model', text: responseText }]);
       speak(responseText); 
     } catch (error) {
       console.error("Aura Chat Error:", error);
       const fallbackAdvice = "Here are some general immediate tips while you wait for professional help:\n- **Stay calm** and get into a safe, comfortable resting position.\n- **For a wound**: Apply steady pressure with a clean cloth to stop bleeding.\n- **For a fever**: Stay hydrated and place a cool, damp compress on your forehead.\n\n*(Note: I'm having trouble connecting to AI services right now. If this is a severe emergency, please seek professional emergency medical services immediately.)*";
-      setMessages(prev => [...prev, { role: 'model', text: fallbackAdvice }]);
+      setMessages(prev => [...prev, { role: 'model', local: true, text: fallbackAdvice }]);
     } finally {
       setIsLoading(false);
     }

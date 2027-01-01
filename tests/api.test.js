@@ -1,0 +1,129 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { POST as analyze } from '../api/analyze.js';
+import { POST as chat } from '../api/chat.js';
+
+let visitor = 0;
+const REPORT = {
+  report_type: 'lab_results',
+  simplified_summary: 'Your blood is a little low in iron.',
+  key_terms: [],
+  key_findings: [{ finding: 'Low haemoglobin', explanation: 'Less oxygen', status: 'attention' }],
+  recommendations: ['See your doctor.'],
+};
+
+const send = (handler, body, headers = {}) =>
+  handler(
+    new Request('http://localhost/api', {
+      method: 'POST',
+      headers: { host: 'localhost', 'x-forwarded-for': `10.0.0.${visitor}`, ...headers },
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    })
+  );
+
+const geminiSays = (text, status = 200) =>
+  fetch.mockImplementation(async () =>
+    Response.json({ candidates: [{ content: { parts: [{ text }] } }] }, { status })
+  );
+
+const sentToGemini = () => JSON.parse(fetch.mock.calls.at(-1)[1].body);
+
+beforeEach(() => {
+  visitor += 1;
+  vi.stubGlobal('fetch', vi.fn());
+  vi.stubEnv('GEMINI_API_KEY', 'made-up-test-key');
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+describe('analyze', () => {
+  it('returns the explained report in the chosen language', async () => {
+    geminiSays(JSON.stringify(REPORT));
+    const response = await send(analyze, { text: 'Hb 9.1 g/dL', language: 'hi' });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ...REPORT, language: 'hi' });
+    expect(sentToGemini().systemInstruction.parts[0].text).toContain('Hindi');
+  });
+
+  it('sends the key in a header, never in the address or the reply', async () => {
+    geminiSays(JSON.stringify(REPORT));
+    const response = await send(analyze, { text: 'Hb 9.1' });
+    expect(fetch.mock.calls[0][0]).not.toContain('made-up-test-key');
+    expect(await response.text()).not.toContain('made-up-test-key');
+  });
+
+  it.each([
+    [{}, 400],
+    [{ text: '   ' }, 400],
+    [{ text: 'a'.repeat(50_001) }, 413],
+    [{ file: { mimeType: 'application/zip', data: 'AAAA' } }, 400],
+    ['not json', 400],
+  ])('refuses a bad request (%#)', async (body, status) => {
+    expect((await send(analyze, body)).status).toBe(status);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each(['not json', '{"simplified_summary":"Hi"}', 'null'])('explains a broken AI answer', async (text) => {
+    geminiSays(text);
+    const response = await send(analyze, { text: 'Hb 9.1' });
+    expect(response.status).toBe(502);
+    expect((await response.json()).error).toMatch(/try again/i);
+  });
+
+  it('says the AI is busy when the quota is used up', async () => {
+    geminiSays('', 429);
+    const response = await send(analyze, { text: 'Hb 9.1' });
+    expect(response.status).toBe(503);
+    expect((await response.json()).error).toMatch(/busy/);
+  });
+
+  it('says so when no key is set', async () => {
+    vi.stubEnv('GEMINI_API_KEY', '');
+    vi.stubEnv('VITE_GEMINI_API_KEY', '');
+    expect((await send(analyze, { text: 'Hb 9.1' })).status).toBe(503);
+  });
+
+  it('refuses other websites', async () => {
+    const response = await send(analyze, { text: 'Hb' }, { origin: 'https://example.com' });
+    expect(response.status).toBe(403);
+  });
+
+  it('slows down one visitor sending too many requests', async () => {
+    geminiSays(JSON.stringify(REPORT));
+    const codes = [];
+    for (let i = 0; i < 13; i += 1) codes.push((await send(analyze, { text: 'Hb' })).status);
+    expect(codes.slice(0, 12).every((code) => code === 200)).toBe(true);
+    expect(codes[12]).toBe(429);
+  });
+});
+
+describe('chat', () => {
+  it('keeps turns in order and drops the greeting', async () => {
+    geminiSays('Press firmly with a clean cloth.');
+    const response = await send(chat, {
+      messages: [
+        { role: 'model', text: 'Hi' },
+        { role: 'user', text: 'I cut my hand' },
+        { role: 'user', text: 'It is bleeding' },
+      ],
+    });
+    expect(await response.json()).toEqual({ text: 'Press firmly with a clean cloth.' });
+    expect(sentToGemini().contents).toEqual([
+      { role: 'user', parts: [{ text: 'I cut my hand' }, { text: 'It is bleeding' }] },
+    ]);
+  });
+
+  it('passes a photo on', async () => {
+    geminiSays('That looks like a small burn.');
+    await send(chat, { messages: [{ role: 'user', text: '', image: 'data:image/jpeg;base64,AAAA' }] });
+    expect(sentToGemini().contents[0].parts[0].inlineData).toEqual({ mimeType: 'image/jpeg', data: 'AAAA' });
+  });
+
+  it('needs a question', async () => {
+    expect((await send(chat, { messages: [] })).status).toBe(400);
+  });
+});
