@@ -71,7 +71,7 @@ The full model is 411 MB. The website version is 109 MB and loses only 0.3 point
 
 In this test we left Atorvastatin out of the explanation on purpose, and the model caught it. It never marks a medicine as wrong, because it can miss some brand names.
 
-The check is built and tested. It is being switched on for the live site.
+The check runs on the live site for prescriptions and discharge summaries. The model is free to download from the [release page](https://github.com/vish22anil/MediClear/releases/tag/model-v1).
 
 [Training, scores and limits](training/README.md) · [Train it yourself in Colab](https://colab.research.google.com/github/vish22anil/MediClear/blob/main/training/train_on_colab.ipynb)
 

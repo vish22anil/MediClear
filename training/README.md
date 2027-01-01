@@ -2,7 +2,7 @@
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vish22anil/MediClear/blob/main/training/train_on_colab.ipynb)
 
-A model that reads medical text and marks every medicine and disease name. The plan is to use it in MediClear to double-check what Gemini says. It is not connected to the website yet.
+A model that reads medical text and marks every medicine and disease name. MediClear uses it to double-check the medicine names in Gemini's explanation.
 
 ## How it works
 
@@ -50,6 +50,7 @@ python pipelines/inference_wrapper.py "Aspirin can cause stomach bleeding."
 ## Limits
 
 - BC5CDR is made of English research articles. Indian prescriptions and brand names are different, so the scores above do not tell how well it does there. That needs a larger test.
+- Brand names are hit and miss. It knows "Dolo 650 SOS" but not "Dolo 650 TDS", and it missed Calpol. The website never calls a medicine wrong because the model did not find it.
 - It finds names. It does not check doses or give advice.
 
 ## Credits
