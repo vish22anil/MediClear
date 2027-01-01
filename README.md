@@ -125,7 +125,7 @@ Sign-in uses Firebase. For your own copy, create a free Firebase project and fil
 ## What's next
 
 - Accounts, so your reports follow you to another device
-- An accuracy test of the whole app with sample reports
+- An accuracy test with photos and real handwriting
 - A larger test on Indian prescriptions
 
 ## Made by
