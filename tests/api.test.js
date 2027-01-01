@@ -102,8 +102,9 @@ describe('analyze', () => {
 
   it('says so when no key is set', async () => {
     vi.stubEnv('GEMINI_API_KEY', '');
-    vi.stubEnv('VITE_GEMINI_API_KEY', '');
-    expect((await send(analyze, { text: 'Hb 9.1' })).status).toBe(503);
+    const response = await send(analyze, { text: 'Hb 9.1' });
+    expect(response.status).toBe(503);
+    expect((await response.json()).code).toBe('NO_KEY');
   });
 
   it('refuses other websites', async () => {

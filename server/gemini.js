@@ -12,10 +12,8 @@ export class ApiError extends Error {
 }
 
 export async function askGemini({ system, contents, schema }) {
-  // VITE_GEMINI_API_KEY is the old name. It still works here so the site keeps
-  // running until the key is replaced.
-  const key = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
-  if (!key) throw new ApiError(503, 'The AI is not set up yet. Please try again later.');
+  const key = process.env.GEMINI_API_KEY?.trim();
+  if (!key) throw new ApiError(503, 'The AI is not set up yet. Please try again later.', 'NO_KEY');
 
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
   const body = { systemInstruction: { parts: [{ text: system }] }, contents };
