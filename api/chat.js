@@ -1,4 +1,4 @@
-import { ApiError, askGemini } from '../server/gemini.js';
+import { ApiError, FAST_MODEL, MAIN_MODEL, askGemini } from '../server/gemini.js';
 import { jsonRoute } from '../server/http.js';
 import { getAuraSystemPrompt } from '../server/auraPrompt.js';
 
@@ -31,5 +31,11 @@ function toContents(messages) {
 export const POST = jsonRoute(async ({ messages }) => {
   const contents = toContents(Array.isArray(messages) ? messages : []);
   if (contents.at(-1)?.role !== 'user') throw new ApiError(400, 'Please type a question first.');
-  return { text: await askGemini({ system: getAuraSystemPrompt(), contents }) };
+  // First aid should not wait, so the fast model goes first here.
+  const { text } = await askGemini({
+    system: getAuraSystemPrompt(),
+    contents,
+    models: [FAST_MODEL, MAIN_MODEL],
+  });
+  return { text };
 });

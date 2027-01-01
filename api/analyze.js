@@ -21,7 +21,7 @@ function readDocument({ text, file }) {
 
 export const POST = jsonRoute(async (body) => {
   const language = Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en';
-  const answer = await askGemini({
+  const { text: answer, model } = await askGemini({
     system: buildReportPrompt(LANGUAGES[language]),
     contents: [{ role: 'user', parts: [readDocument(body)] }],
     schema: REPORT_SCHEMA,
@@ -41,5 +41,5 @@ export const POST = jsonRoute(async (body) => {
   ) {
     throw new ApiError(502, 'The AI answer was incomplete. Please try again.');
   }
-  return { ...report, language };
+  return { ...report, language, model };
 });
