@@ -112,7 +112,7 @@ Run the tests with `npm test`.
 
 Import the repository in Vercel and add `GEMINI_API_KEY` under Settings > Environment Variables. Never put `VITE_` in front of this one, because that would show the key to every visitor.
 
-Sign-in uses Firebase and is off until the four `VITE_FIREBASE_...` values in `.env.example` are filled in. Everything else works without it. Reports are not linked to accounts yet.
+Sign-in uses Firebase. For your own copy, create a free Firebase project and fill in the four `VITE_FIREBASE_...` values in `.env.example`. Everything else works without signing in. Reports are not linked to accounts yet.
 
 </details>
 
