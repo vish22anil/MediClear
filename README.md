@@ -37,7 +37,7 @@ All the reports in these pictures are made up.
 - **Has Aura, a first-aid chat.** You can type, speak or send a photo.
 - **Is easy to use.** It can read the summary aloud, make the text bigger, switch to dark mode and save a PDF.
 
-<img src="docs/screenshots/phone-dark.jpg" width="260" align="right" alt="MediClear on a phone in dark mode">
+<p align="center"><img src="docs/screenshots/phone-dark.jpg" width="280" alt="MediClear on a phone in dark mode"></p>
 
 ## How it works
 
@@ -55,11 +55,9 @@ flowchart LR
 3. `src/utils/severity.js` picks the label. A word it does not know becomes "Needs attention", never "Normal".
 4. The result is saved in your browser, not on our server.
 
-<br clear="right">
-
 ## Our own medicine finder
 
-Gemini writes the explanation. To have a second pair of eyes, we trained a model that only looks for medicine and disease names. We took BioBERT, trained it on 1,500 research summaries marked by experts, and tested it on 5,865 sentences it had never seen.
+Gemini writes the explanation. To have a second pair of eyes, we trained a model that only looks for medicine and disease names. We took BioBERT and taught it with BC5CDR, a set of 1,500 research summaries where experts marked the names. One part was used for training, one for picking the best round, and one was kept aside for the final test of 5,865 sentences.
 
 | | Medicines | Diseases | Overall F1 |
 | --- | --- | --- | --- |

@@ -7,7 +7,7 @@ A model that reads medical text and marks every medicine and disease name. The p
 ## How it works
 
 1. **Start with BioBERT**, a language model that has already read millions of medical articles.
-2. **Train it on BC5CDR**, 1,500 article summaries where experts marked the medicines and diseases.
+2. **Train it on BC5CDR**, 1,500 article summaries where experts marked the medicines and diseases. They are split into training, validation and test parts.
 3. **Pick the best round** using the validation sentences.
 4. **Test it once** on sentences it has never seen. Training sentences that also appear in the validation or test set are removed first.
 
