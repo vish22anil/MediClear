@@ -1,35 +1,98 @@
+<div align="center">
+
+<img src="public/favicon.svg" width="72" alt="">
+
 # MediClear
 
-Medical reports are hard to read. MediClear explains a prescription or lab report in simple words, in the language you are comfortable with.
+**Your medical report, explained in words you actually use.**
 
-**Live site:** https://medi-clear-topaz.vercel.app
+[![Tests](https://github.com/vish22anil/MediClear/actions/workflows/tests.yml/badge.svg)](https://github.com/vish22anil/MediClear/actions/workflows/tests.yml)
+[![Live site](https://img.shields.io/badge/live-medi--clear-0ea5e9)](https://medi-clear-topaz.vercel.app)
+![10 languages](https://img.shields.io/badge/languages-10-10b981)
 
-| Upload a report | Get a simple explanation |
+[**Try it**](https://medi-clear-topaz.vercel.app) · [How it works](#how-it-works) · [Our own model](#our-own-medicine-finder) · [Run it](#run-it-on-your-computer)
+
+</div>
+
+![Choosing a language](docs/screenshots/languages.jpg)
+
+"Tab Metformin 500 mg 1-0-1" makes sense to a doctor. For many people at home it is a puzzle, and even more so when English is not their first language. MediClear turns that line into "take one in the morning and one at night, after food", in Hindi, Telugu, Tamil or seven other languages.
+
+## A quick look
+
+| A lab report, sorted by how serious it is | A prescription explained in Hindi |
 | --- | --- |
-| ![Home page](docs/screenshots/home.jpg) | ![A sample prescription explained in Hindi](docs/screenshots/report.jpg) |
+| ![Lab report marked Urgent, Normal and Needs attention](docs/screenshots/lab-report.jpg) | ![Prescription explained in Hindi](docs/screenshots/hindi-prescription.jpg) |
+| **Ask Aura for first aid** | **Paste a report or upload a photo** |
+| ![Aura answering a question about a burn](docs/screenshots/aura.jpg) | ![Pasting a prescription](docs/screenshots/paste-report.jpg) |
 
-The report in the picture is made-up sample data.
+All the reports in these pictures are made up.
 
 ## What it does
 
-- Takes a photo, PDF or pasted text and explains it in English or 9 Indian languages: Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati and Punjabi.
-- Marks each finding as Normal, Needs attention or Urgent.
-- Warns you when handwriting is not clear instead of guessing the medicine.
-- Has Aura, a first-aid chat that takes text, voice and photos.
-- Reads the summary aloud, has large text, and saves reports as PDF.
+- **Reads photos, PDFs and pasted text**, including handwritten prescriptions.
+- **Explains in 10 languages:** English, Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati and Punjabi.
+- **Shows what matters first.** Every finding is Normal, Needs attention or Urgent.
+- **Does not guess.** If a medicine name is hard to read, it says so and sends you to your pharmacist.
+- **Has Aura, a first-aid chat.** You can type, speak or send a photo.
+- **Is easy to use.** It can read the summary aloud, make the text bigger, switch to dark mode and save a PDF.
+
+<img src="docs/screenshots/phone-dark.jpg" width="260" align="right" alt="MediClear on a phone in dark mode">
 
 ## How it works
 
-```
-Browser (React)  ->  /api on Vercel  ->  Google Gemini
-                     holds the key
+```mermaid
+flowchart LR
+    A[Photo, PDF or text] --> B[Made smaller<br>in the browser]
+    B --> C[Our server<br>keeps the key secret]
+    C --> D[Google Gemini<br>explains it]
+    D --> E[Our own model<br>checks medicine names]
+    E --> F[Simple report<br>in your language]
 ```
 
-1. The browser makes photos smaller before sending them.
-2. `api/analyze.js` checks the file and asks Gemini for an answer in a fixed format.
-3. The result is saved in your browser, not on our server.
+1. `api/analyze.js` asks Gemini for an answer in a fixed format, so every report has the same parts.
+2. If the first Gemini model is busy or slow, a second one takes over.
+3. `src/utils/severity.js` picks the label. A word it does not know becomes "Needs attention", never "Normal".
+4. The result is saved in your browser, not on our server.
 
-`src/utils/severity.js` decides the colour of each result. If it sees a word it does not know, it shows "Needs attention", never "Normal".
+<br clear="right">
+
+## Our own medicine finder
+
+Gemini writes the explanation. To have a second pair of eyes, we trained a model that only looks for medicine and disease names. We took BioBERT, trained it on 1,500 research summaries marked by experts, and tested it on 5,865 sentences it had never seen.
+
+| | Medicines | Diseases | Overall F1 |
+| --- | --- | --- | --- |
+| Simple word list | 66.7% | 69.3% | 67.9% |
+| **Our trained model** | **93.1%** | **83.7%** | **88.8%** |
+| Small version for the website | 92.9% | 83.4% | 88.5% |
+
+The full model is 411 MB. The website version is 109 MB and loses only 0.3 points.
+
+![The second check finds a medicine that was not explained](docs/screenshots/medicine-check.jpg)
+
+In this test we left Atorvastatin out of the explanation on purpose, and the model caught it. It never marks a medicine as wrong, because it can miss some brand names.
+
+The check is built and tested. It is being switched on for the live site.
+
+[Training, scores and limits](training/README.md) · [Train it yourself in Colab](https://colab.research.google.com/github/vish22anil/MediClear/blob/main/training/train_on_colab.ipynb)
+
+## Built with
+
+| Part | Tools |
+| --- | --- |
+| Website | React, Vite, Tailwind CSS |
+| Server | Vercel Functions, Google Gemini |
+| Model | PyTorch, Hugging Face Transformers, BioBERT, ONNX Runtime |
+| Tests | Vitest, pytest, GitHub Actions |
+
+```
+api/         the server: explain a report, chat, check names
+server/      prompts, limits and the code that runs our model
+src/         the website
+training/    how the model was trained and scored
+tests/       tests for the site and server
+```
 
 ## Run it on your computer
 
@@ -40,24 +103,32 @@ git clone https://github.com/vish22anil/MediClear.git
 cd MediClear
 npm install
 cp .env.example .env    # then add your GEMINI_API_KEY
+npm run get-model       # optional, 109 MB, for the medicine check
 npm run dev
 ```
 
 Run the tests with `npm test`.
 
-### Accounts (optional)
-
-Sign-in uses Firebase. Until the four `VITE_FIREBASE_...` values in `.env.example` are filled in, the login page says accounts are off and everything else still works. Reports are not linked to accounts yet.
-
-## Putting it online
+<details>
+<summary>Put your own copy online</summary>
 
 Import the repository in Vercel and add `GEMINI_API_KEY` under Settings > Environment Variables. Never put `VITE_` in front of this one, because that would show the key to every visitor.
 
-## Good to know
+Sign-in uses Firebase and is off until the four `VITE_FIREBASE_...` values in `.env.example` are filled in. Everything else works without it. Reports are not linked to accounts yet.
+
+</details>
+
+## Please keep in mind
 
 - MediClear helps you understand a report. It does not replace a doctor or pharmacist.
-- Reports are sent to Google Gemini to be explained. On Gemini's free plan Google may use that data to improve its products, so please hide names and use sample reports when testing.
-- We trained our own medicine and disease finder. It scores 88.8% F1 on the BC5CDR test set ([details](training/README.md)). The site does not use it yet, and the explanations written by Gemini have not been scored.
+- Reports are sent to Google Gemini. On its free plan Google may use that data to improve its products, so hide names and use sample reports when testing.
+- The scores above are for our medicine finder. The explanations written by Gemini have not been scored yet.
+
+## What's next
+
+- Accounts, so your reports follow you to another device
+- An accuracy test of the whole app with sample reports
+- A larger test on Indian prescriptions
 
 ## Made by
 
