@@ -1,6 +1,14 @@
 {
+  "installCommand": "ONNXRUNTIME_NODE_INSTALL=skip npm install",
   "functions": {
-    "api/*.js": { "maxDuration": 60 }
+    "api/names.js": {
+      "maxDuration": 60,
+      "includeFiles": "server/model/**",
+      "excludeFiles": "node_modules/onnxruntime-node/bin/napi-v6/{darwin,win32,linux/arm64}/**"
+    },
+    "api/{analyze,chat}.js": {
+      "maxDuration": 60
+    }
   },
   "rewrites": [
     {
