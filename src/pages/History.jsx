@@ -10,6 +10,7 @@ import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { deleteReport, loadReports } from "@/utils/reportStore";
 import { SEVERITY_BADGES, SEVERITY_LABELS, overallSeverity } from "@/utils/severity";
 
 const REPORT_TYPE_LABELS = {
@@ -55,19 +56,11 @@ export default function History() {
 
   const { data: reports = [], isLoading } = useQuery({
     queryKey: ["reports"],
-    queryFn: async () => {
-      const stored = localStorage.getItem("reports");
-      return stored ? JSON.parse(stored) : [];
-    },
+    queryFn: async () => loadReports(),
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id) => {
-      const stored = JSON.parse(localStorage.getItem("reports") || "[]");
-      const updated = stored.filter((r) => r.id !== id);
-      localStorage.setItem("reports", JSON.stringify(updated));
-      return true;
-    },
+    mutationFn: async (id) => deleteReport(id),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["reports"] }),
   });

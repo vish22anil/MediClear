@@ -21,6 +21,7 @@ import RecommendationsList from "../components/results/RecommendationsList";
 import DisclaimerBanner from "../components/results/DisclaimerBanner";
 
 import { generateRecommendations } from "@/utils/recommendationEngine";
+import { loadReports } from "@/utils/reportStore";
 import { SEVERITY_BADGES, SEVERITY_LABELS, overallSeverity } from "@/utils/severity";
 import { exportReportToPDF, exportReportToJSON } from "@/utils/exportUtils";
 import { AccessibilityControls } from "@/components/ui/AccessibilityControls";
@@ -62,10 +63,7 @@ export default function ReportView() {
   const { data: report, isLoading } = useQuery({
     queryKey: ["report", reportId],
     queryFn: async () => {
-      const storedReports =
-        JSON.parse(localStorage.getItem("reports")) || [];
-
-      let r = storedReports.find((r) => r.id === reportId);
+      const r = loadReports().find((saved) => saved.id === reportId);
       if (!r) return null;
 
       r.severity = overallSeverity(r);

@@ -10,6 +10,7 @@ import LanguageSelector from "../components/upload/LanguageSelector";
 import ProcessingState from "../components/upload/ProcessingState";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { analyzeReport } from '../api/mediclear';
+import { saveReport } from '../utils/reportStore';
 import { prepareFile } from '../utils/prepareFile';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from '../hooks/useTranslation';
@@ -27,6 +28,7 @@ export default function Home() {
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingStep, setProcessingStep] = useState(0);
+  const [error, setError] = useState("");
   const [uploadMode, setUploadMode] = useState("file");
 
   const canSubmit =
@@ -34,6 +36,7 @@ export default function Home() {
     (uploadMode === "text" && pastedText.trim());
 
   const handleAnalyze = async () => {
+    setError("");
     setIsProcessing(true);
     setProcessingStep(0);
 
@@ -51,16 +54,13 @@ export default function Home() {
         ...aiData
       };
 
-      const existingReports = JSON.parse(localStorage.getItem("reports")) || [];
-      existingReports.unshift(newReport);
-      localStorage.setItem("reports", JSON.stringify(existingReports));
+      saveReport(newReport);
 
       setIsProcessing(false);
       navigate(`/report/${reportId}`);
 
     } catch (err) {
-      console.error("AI Extraction failed:", err);
-      // Suppressed alert to prevent blocking UI on high demand errors
+      setError(err.message);
       setIsProcessing(false);
     }
   };
@@ -222,6 +222,12 @@ export default function Home() {
               onChange={setLanguage}
             />
 
+            {error && (
+              <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+                {error}
+              </p>
+            )}
+
             <Button
               onClick={handleAnalyze}
               disabled={!canSubmit}
@@ -230,6 +236,10 @@ export default function Home() {
               {t('analyze_btn')}
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
+
+            <p className="text-xs text-center text-muted-foreground">
+              Your report is sent to Google Gemini to be explained. The result is saved only in this browser.
+            </p>
           </CardContent>
         </Card>
       </motion.section>
