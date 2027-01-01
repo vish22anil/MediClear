@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Volume2, VolumeX, Type } from 'lucide-react';
 
-export function AccessibilityControls({ textToRead }) {
+export function AccessibilityControls({ textToRead, language = 'en' }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [largeText, setLargeText] = useState(() => {
     return document.documentElement.classList.contains('large-text');
@@ -28,6 +28,7 @@ export function AccessibilityControls({ textToRead }) {
       setIsPlaying(false);
     } else {
       const utterance = new SpeechSynthesisUtterance(textToRead || "No summary available for reading.");
+      utterance.lang = `${language}-IN`;
       utterance.onend = () => setIsPlaying(false);
       window.speechSynthesis.speak(utterance);
       setIsPlaying(true);

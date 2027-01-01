@@ -20,8 +20,6 @@ import FindingsList from "../components/results/FindingsList";
 import RecommendationsList from "../components/results/RecommendationsList";
 import DisclaimerBanner from "../components/results/DisclaimerBanner";
 
-import { useLanguage } from "@/contexts/LanguageContext";
-import { translateReportStructure } from "@/lib/translationClient";
 import { generateRecommendations } from "@/utils/recommendationEngine";
 import { SEVERITY_BADGES, SEVERITY_LABELS, overallSeverity } from "@/utils/severity";
 import { exportReportToPDF, exportReportToJSON } from "@/utils/exportUtils";
@@ -58,12 +56,11 @@ const LANGUAGE_LABELS = {
 
 export default function ReportView() {
   const navigate = useNavigate();
-  const { language: targetLanguage } = useLanguage();
 
   const reportId = window.location.pathname.split("/report/")[1];
 
   const { data: report, isLoading } = useQuery({
-    queryKey: ["report", reportId, targetLanguage],
+    queryKey: ["report", reportId],
     queryFn: async () => {
       const storedReports =
         JSON.parse(localStorage.getItem("reports")) || [];
@@ -71,15 +68,15 @@ export default function ReportView() {
       let r = storedReports.find((r) => r.id === reportId);
       if (!r) return null;
 
-      // Enhance with generated severity and recommendations if missing
       r.severity = overallSeverity(r);
-      if (r.severity === 'urgent' || !r.recommendations || r.recommendations.length < 2) {
+      // Our own tips are only in English. In other languages the AI writes them.
+      const isEnglish = (r.language || "en") === "en";
+      if (isEnglish && (r.severity === 'urgent' || !r.recommendations || r.recommendations.length < 2)) {
         const generated = generateRecommendations(r.key_findings || [], r.severity);
         r.recommendations = [...new Set([...generated, ...(r.recommendations || [])])];
       }
 
-      // Dynamically translate to selected language
-      return await translateReportStructure(r, targetLanguage);
+      return r;
     },
     enabled: !!reportId,
   });
@@ -152,7 +149,7 @@ export default function ReportView() {
 
               <span className="flex items-center gap-1 text-xs text-muted-foreground ml-2">
                 <Globe className="w-3 h-3" />
-                {LANGUAGE_LABELS[targetLanguage] || targetLanguage}
+                {LANGUAGE_LABELS[report.language] || report.language || "English"}
               </span>
 
               <span className="flex items-center gap-1 text-xs text-muted-foreground ml-2">
@@ -211,7 +208,7 @@ export default function ReportView() {
         />
       </motion.div>
       
-      <AccessibilityControls textToRead={report.simplified_summary} />
+      <AccessibilityControls textToRead={report.simplified_summary} language={report.language} />
     </div>
   );
 }
