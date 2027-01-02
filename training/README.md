@@ -72,4 +72,4 @@ It was trained on 3,164 questions in English, Hinglish and Hindi, and tested on 
 
 Train it with `node training/train-aura.mjs`, and add `final` for the test above.
 
-Limits: all the questions were written with AI, not by real patients, so real use may score lower. The guides follow public first-aid pages, mostly NHS, St John Ambulance and WHO, but no doctor has checked them yet. They are in English and Hindi. The Hindi was written with AI and also needs a check.
+Limits: all the questions were written with AI, not by real patients, so real use may score lower. The guides follow public first-aid pages, mostly NHS, St John Ambulance and WHO, but no doctor has checked them yet. They are in English and nine Indian languages. The translations were made with AI and also need a check by people who speak them.

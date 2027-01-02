@@ -23,12 +23,23 @@ export const findNames = async (texts) =>
   (await post('/api/names', { texts }, { signal: AbortSignal.timeout(15_000) })).names;
 
 // The saved guides also work when there is no internet.
-export const askAura = async (messages, language) => {
-  const { answerWithoutAi } = await import('../firstAid/findGuide.js');
+export const askAura = async (messages, { site, chosen }) => {
   try {
-    return await post('/api/chat', { messages, language }, { signal: AbortSignal.timeout(45_000) });
+    return await post('/api/chat', { messages, language: site, chosen }, { signal: AbortSignal.timeout(45_000) });
   } catch {
-    const questions = messages.filter((m) => m.role === 'user').map((m) => m.text ?? '');
-    return answerWithoutAi(questions, Boolean(messages.at(-1)?.image), language);
+    const { answerWithoutAi } = await import('../firstAid/savedAnswer.js');
+    return answerWithoutAi(messages, { site, chosen });
+  }
+};
+
+// The same answer in another language. Saved guides are ready in every language.
+export const readIn = async (message, code) => {
+  const { writeSaved } = await import('../firstAid/savedAnswer.js');
+  if (message.saved) return writeSaved(message.saved, code);
+  try {
+    return await post('/api/translate', { text: message.text, to: code }, { signal: AbortSignal.timeout(30_000) });
+  } catch (error) {
+    if (!message.guide) throw error;
+    return writeSaved({ kind: 'guide', guide: message.guide }, code);
   }
 };

@@ -6,7 +6,7 @@ export function devApi() {
     configureServer(server) {
       server.middlewares.use('/api', async (req, res, next) => {
         const name = req.url.split('?')[0].slice(1);
-        if (req.method !== 'POST' || !['analyze', 'chat', 'names'].includes(name)) return next();
+        if (req.method !== 'POST' || !['analyze', 'chat', 'names', 'translate'].includes(name)) return next();
         try {
           const chunks = [];
           for await (const chunk of req) chunks.push(chunk);

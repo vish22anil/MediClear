@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { MessageCircle, X, Send, Mic, MicOff, Image as ImageIcon, Loader2, Edit3, Trash2, MapPin, Phone } from 'lucide-react';
+import { MessageCircle, X, Send, Mic, MicOff, Image as ImageIcon, Loader2, Edit3, Trash2, MapPin, Phone, Globe } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
-import { askAura } from '../../api/mediclear';
+import { askAura, readIn } from '../../api/mediclear';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { LANGUAGES } from '../../firstAid/language';
 import { shrinkImage } from '../../utils/prepareFile';
 
 const EMERGENCY_NUMBERS = [
@@ -18,6 +19,9 @@ const GREETING = {
 
 export function AuraAssistant() {
   const { language } = useLanguage();
+  // The language picked under an answer. The next answers use it too.
+  const [chosen, setChosen] = useState(null);
+  const [changing, setChanging] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   
   const [messages, setMessages] = useState(() => {
@@ -62,7 +66,7 @@ export function AuraAssistant() {
 
   // Loads the saved guides early, so they are ready if the internet drops.
   useEffect(() => {
-    if (isOpen) import('../../firstAid/findGuide.js').catch(() => {});
+    if (isOpen) import('../../firstAid/savedAnswer.js').catch(() => {});
   }, [isOpen]);
 
   useEffect(() => {
@@ -71,13 +75,13 @@ export function AuraAssistant() {
     }
   }, [messages, isOpen]);
 
-  const speak = (text) => {
+  const speak = (text, code) => {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const cleanText = text.replace(/[*#]/g, '');
       const utterance = new SpeechSynthesisUtterance(cleanText);
-      // An English voice skips Hindi words.
-      if (/\p{Script=Devanagari}/u.test(cleanText)) utterance.lang = 'hi-IN';
+      // An English voice skips words in other scripts.
+      if (code && code !== 'en' && code !== 'hinglish') utterance.lang = `${code}-IN`;
       utterance.rate = 1.0;
       utterance.pitch = 1.0;
       window.speechSynthesis.speak(utterance);
@@ -117,11 +121,33 @@ export function AuraAssistant() {
     setMessages([GREETING]);
   };
 
-  const handleSend = async (choice) => {
-    const textToSend = typeof choice === 'string' ? choice : inputText;
-    const imageToSend = typeof choice === 'string' ? null : selectedImage;
+  const changeLanguage = async (message, code) => {
+    window.speechSynthesis?.cancel();
+    const update = (change) => setMessages(prev => prev.map((m) => (m === message ? { ...m, ...change } : m)));
+    setChosen(code);
+    const original = message.original ?? { text: message.text, topics: message.topics, language: message.language };
+    if (code === original.language) {
+      update({ ...original, original: undefined, problem: undefined });
+      return;
+    }
+    setChanging(message);
+    try {
+      const { text, topics } = await readIn({ ...message, text: original.text }, code);
+      update({ text, topics, language: code, original, problem: undefined });
+      speak(text, code);
+    } catch (error) {
+      update({ problem: error.message });
+    } finally {
+      setChanging(null);
+    }
+  };
+
+  const handleSend = async (topic) => {
+    const picked = topic?.id ? topic : null;
+    const textToSend = picked ? picked.title : inputText;
+    const imageToSend = picked ? null : selectedImage;
     if (isLoading || (!textToSend.trim() && !imageToSend)) return;
-    const userMessage = { role: 'user', text: textToSend, image: imageToSend };
+    const userMessage = { role: 'user', text: textToSend, image: imageToSend, topic: picked?.id };
 
     setMessages(prev => [...prev, userMessage]);
     setInputText('');
@@ -131,10 +157,10 @@ export function AuraAssistant() {
     setIsLoading(true);
 
     try {
-      const history = messages.filter((msg) => !msg.local).map((msg) => ({ role: msg.role, text: msg.text }));
-      const { text, source, choices } = await askAura([...history, userMessage], language);
-      setMessages(prev => [...prev, { role: 'model', text, source, choices }]);
-      speak(text);
+      const history = messages.filter((msg) => !msg.local).map((msg) => ({ role: msg.role, text: msg.text, topic: msg.topic }));
+      const answer = await askAura([...history, userMessage], { site: language, chosen });
+      setMessages(prev => [...prev, { role: 'model', ...answer }]);
+      speak(answer.text, answer.language);
     } catch (error) {
       console.error('Aura Chat Error:', error);
       setMessages(prev => [...prev, { role: 'model', local: true, text: 'I could not load an answer. If this is serious, call **112** or **108** now. Otherwise, check your internet and send it again.' }]);
@@ -232,11 +258,11 @@ export function AuraAssistant() {
                 <ReactMarkdown className="text-sm leading-relaxed space-y-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5">
                   {msg.text}
                 </ReactMarkdown>
-                {msg.choices?.length > 0 && (
+                {msg.topics?.length > 0 && (
                   <div className="mt-3 flex flex-col items-start gap-2">
-                    {msg.choices.map((choice) => (
-                      <button key={choice} onClick={() => handleSend(choice)} disabled={isLoading || idx !== messages.length - 1} className="text-left text-sm px-3 py-2 rounded-lg border border-primary/40 bg-card hover:bg-primary/10 disabled:opacity-50">
-                        {choice}
+                    {msg.topics.map((topic) => (
+                      <button key={topic.id} onClick={() => handleSend(topic)} disabled={isLoading || idx !== messages.length - 1} className="text-left text-sm px-3 py-2 rounded-lg border border-primary/40 bg-card hover:bg-primary/10 disabled:opacity-50">
+                        {topic.title}
                       </button>
                     ))}
                   </div>
@@ -245,6 +271,24 @@ export function AuraAssistant() {
                   <a href={msg.source} target="_blank" rel="noopener noreferrer" className="mt-3 block text-xs text-primary underline">
                     Read more: {new URL(msg.source).hostname.replace('www.', '')}
                   </a>
+                )}
+                {msg.role === 'model' && !msg.local && (
+                  <label className="mt-3 pt-3 border-t border-border flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <Globe className="w-4 h-4 text-primary" />
+                    Read in
+                    <select
+                      value={msg.language ?? ''}
+                      onChange={(e) => changeLanguage(msg, e.target.value)}
+                      disabled={isLoading || Boolean(changing)}
+                      className="bg-card text-foreground text-sm border border-border rounded-lg px-2 py-1.5 disabled:opacity-50"
+                    >
+                      {!msg.language && <option value="" disabled>Choose a language</option>}
+                      {[msg.language, msg.original?.language].includes('hinglish') && <option value="hinglish">Hinglish</option>}
+                      {LANGUAGES.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
+                    </select>
+                    {changing === msg && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {msg.problem && <span role="alert" className="w-full text-destructive">{msg.problem}</span>}
+                  </label>
                 )}
               </div>
             </div>

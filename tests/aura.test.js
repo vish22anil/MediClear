@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST as chat } from '../api/chat.js';
-import { hindi } from '../src/firstAid/guides.hi.js';
-import { languageOf } from '../src/firstAid/language.js';
-import { IN_HINDI, answerWithoutAi, findGuide, guideForChat } from '../src/firstAid/findGuide.js';
+import { POST as translate } from '../api/translate.js';
+import { LANGUAGES, answerLanguage, hasMixedScripts, inScriptOf, languageOf, numbersIn } from '../src/firstAid/language.js';
+import { findGuide, guideForChat, questionsIn } from '../src/firstAid/findGuide.js';
+import { answerWithoutAi, loadLanguage, writeSaved } from '../src/firstAid/savedAnswer.js';
 import { guideText, guides } from '../src/firstAid/guides.js';
 
 let visitor = 0;
@@ -35,43 +36,116 @@ describe('first-aid guides', () => {
   });
 });
 
-describe('Hindi guides', () => {
-  const numbers = (s) => (s.match(/\d+(?:\.\d+)?/g) ?? []).sort();
-  it.each(guides.map((g) => [g.id, g]))('%s says the same in Hindi', (id, g) => {
-    const [title, ...parts] = hindi[id];
-    [g.steps, g.avoid, g.help].forEach((english, i) => {
-      expect(parts[i]).toHaveLength(english.length);
-      english.forEach((line, j) => expect(numbers(parts[i][j])).toEqual(numbers(line)));
-    });
-    expect(findGuide(title).guide).toBe(g);
-  });
-  it('has no extra guides', () => expect(Object.keys(hindi)).toHaveLength(guides.length));
+const user = (text, more) => ({ role: 'user', text, ...more });
+const post = async (handler, body) => {
+  const response = await handler(new Request('http://localhost/api', {
+    method: 'POST',
+    headers: { host: 'localhost', 'x-forwarded-for': `10.8.0.${visitor++}` },
+    body: JSON.stringify(body),
+  }));
+  return { status: response.status, ...(await response.json()) };
+};
 
+describe.each(LANGUAGES.slice(1))('the guides in $name', ({ code }) => {
+  it('say the same as the English ones', async () => {
+    const { say, guides: all } = await loadLanguage(code);
+    const english = (await loadLanguage('en')).say;
+    expect(Object.keys(say).sort()).toEqual(Object.keys(english).sort());
+    for (const key of Object.keys(english)) expect(numbersIn(String(say[key]))).toEqual(numbersIn(String(english[key])));
+    expect(Object.keys(all).sort()).toEqual(guides.map((g) => g.id).sort());
+    for (const g of guides) {
+      const [title, ...parts] = all[g.id];
+      expect(inScriptOf(title, code)).toBe(true);
+      [g.steps, g.avoid, g.help].forEach((lines, i) => {
+        expect(parts[i], g.id).toHaveLength(lines.length);
+        lines.forEach((line, j) => {
+          expect(numbersIn(parts[i][j]), `${g.id}: ${line}`).toEqual(numbersIn(line));
+          expect(inScriptOf(parts[i][j], code)).toBe(true);
+          expect(hasMixedScripts(parts[i][j], code), parts[i][j]).toBe(false);
+        });
+      });
+    }
+  });
+});
+
+describe('choosing the language', () => {
+  it.each([
+    ['my nose is bleeding', {}, 'en'],
+    ['my nose is bleeding', { site: 'hi' }, 'en'],
+    ['my nose is bleeding', { chosen: 'te' }, 'te'],
+    ['naak se khoon aa raha hai', {}, 'hinglish'],
+    ['naak se khoon aa raha hai', { site: 'hi' }, 'hi'],
+    ['naak se khoon aa raha hai', { chosen: 'ta' }, 'ta'],
+    ['मेरी नाक से खून आ रहा है', { chosen: 'en' }, 'hi'],
+    ['नाकातून रक्त येत आहे', { site: 'mr' }, 'mr'],
+    ['నా ముక్కు నుండి రక్తం వస్తోంది', {}, 'te'],
+    ['', { site: 'bn' }, 'bn'],
+    ['my nose is bleeding', { chosen: 'xx' }, 'en'],
+  ])('%s %o', (text, languages, code) => expect(answerLanguage(text, languages)).toBe(code));
+
+  it('reads Indian digits', () => expect(numbersIn('१०८ या ११२, ౨౦ నిమిషాలు, ২০, ૫')).toEqual(['108', '112', '20', '20', '5']));
+
+  it('tells the AI the chosen language', async () => {
+    aiSays('108');
+    const { language } = await post(chat, { messages: [user('my nose is bleeding')], chosen: 'te' });
+    expect(language).toBe('te');
+    expect(JSON.parse(fetch.mock.calls[0][1].body).systemInstruction.parts[0].text).toContain('in simple Telugu');
+  });
   it('answers a Hindi question in Hindi when the AI is busy', async () => {
     aiIsBusy();
     const { text } = await ask('मेरी नाक से खून आ रहा है');
     expect(text).toContain('आगे की ओर झुकें');
     expect(text).not.toMatch(/Do this now|The AI is busy/);
   });
-  it('offers Hindi for a Hinglish question, and then shows it', () => {
-    const first = answerWithoutAi(['naak se khoon aa raha hai']);
-    expect(first.text).toContain('lean forward');
-    expect(first.choices).toEqual([IN_HINDI]);
-    const second = answerWithoutAi(['naak se khoon aa raha hai', IN_HINDI]);
-    expect(second.text).toContain('आगे की ओर झुकें');
-    expect(second.text).not.toContain('AI के वापस आने तक');
+  it('turns a saved answer into another language without the AI', async () => {
+    const { saved } = await answerWithoutAi([user('naak se khoon aa raha hai')]);
+    expect(saved).toEqual({ kind: 'guide', guide: 'nosebleed' });
+    expect((await writeSaved(saved, 'hi')).text).toContain('आगे की ओर झुकें');
+    expect(inScriptOf((await writeSaved(saved, 'te')).text, 'te')).toBe(true);
   });
-  it('uses the language of the website for Hinglish', () => {
-    expect(answerWithoutAi(['naak se khoon aa raha hai'], false, 'hi').text).toContain('आगे की ओर झुकें');
-    expect(answerWithoutAi(['my nose is bleeding'], false, 'hi').text).toContain('lean forward');
+  it('does not guess from a script it never learned', async () => {
+    aiIsBusy();
+    const answer = await ask('నా ముక్కు నుండి రక్తం వస్తోంది');
+    expect(answer.saved).toEqual({ kind: 'script' });
+    expect(answer.language).toBe('te');
   });
-  it('gives the choices in Hindi too', () => {
-    const answer = answerWithoutAi(['बहुत तकलीफ है']);
-    expect(answer.choices.every((c) => languageOf(c) === 'hi')).toBe(true);
+  it('understands a tapped topic in any language', async () => {
+    expect(guideForChat(questionsIn([user('ముక్కు', { topic: 'nosebleed' })])).guide.id).toBe('nosebleed');
+    expect(questionsIn([user('hi', { topic: 'constructor' })])).toEqual(['hi']);
+  });
+  it('gives the topics in Hindi too', async () => {
+    const { topics } = await writeSaved({ kind: 'unsure', topics: ['burn', 'fever'] }, 'hi');
+    expect(topics.map((t) => t.title)).toEqual(['आग, भाप या गर्म तेल से जलना', 'बुखार']);
   });
   it('puts the emergency number in Hindi', async () => {
     aiSays('शांत रहें।');
     expect((await ask('साँप ने काट लिया')).text).toMatch(/^\*\*अभी 112 या 108 पर कॉल करें/);
+  });
+});
+
+describe('translating an answer', () => {
+  it('gives the translation back', async () => {
+    aiSays('20 నిమిషాలు నీటి కింద ఉంచండి.');
+    expect((await post(translate, { text: 'Hold it under water for 20 minutes.', to: 'te' })).text).toContain('20 నిమిషాలు');
+  });
+  it('throws away a translation with a changed number', async () => {
+    aiSays('2 నిమిషాలు నీటి కింద ఉంచండి.');
+    expect((await post(translate, { text: 'Hold it under water for 20 minutes.', to: 'te' })).status).toBe(503);
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+  it('throws away an answer that is still in English', async () => {
+    aiSays('Hold it under water for 20 minutes.');
+    expect((await post(translate, { text: 'Hold it under water for 20 minutes.', to: 'te' })).status).toBe(503);
+  });
+  it('throws away a word with letters of two scripts', async () => {
+    aiSays('20 నిమిషాలు ఊహಿಸಲు');
+    expect((await post(translate, { text: 'Hold it for 20 minutes.', to: 'te' })).status).toBe(503);
+  });
+  it('needs a text and a known language', async () => {
+    for (const body of [{}, { text: 'a', to: 'xx' }, { text: 'a', to: 'constructor' }, { text: '', to: 'hi' }]) {
+      expect((await post(translate, body)).status).toBe(400);
+    }
+    expect((await post(translate, { text: 'a'.repeat(6000), to: 'hi' })).status).toBe(413);
   });
 });
 
@@ -129,10 +203,10 @@ describe('Aura', () => {
     expect(languageOf('मुझे बुखार है')).toBe('hi');
     expect(languageOf('a dog bit me on my leg')).toBe('en');
   });
-  it('asks instead of guessing when it is not sure', () => {
-    const answer = answerWithoutAi(['it hurts a lot']);
+  it('asks instead of guessing when it is not sure', async () => {
+    const answer = await answerWithoutAi([user('it hurts a lot')]);
     expect(answer.text).toContain('not sure');
-    expect(answer.choices).toHaveLength(3);
+    expect(answer.topics).toHaveLength(3);
   });
   it('always shows an emergency number in an emergency', async () => {
     aiSays('Keep still.');
