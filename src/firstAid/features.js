@@ -6,8 +6,11 @@ const STOP = new Set(('a an the is are was am be to of and or in on at my me i i
   'hai he ho gaya gayi gaye raha rahi rahe mera meri mere mujhe ko ka ki ke se aur kya kare karu hua hui tha thi ' +
   'है हो गया गई रहा रही रहे मेरा मेरी मेरे मुझे को का की के से और क्या में').split(' '));
 
+// Hindi words are often spelt two ways, such as दाँत and दांत, or ज़ and ज. Both become the same.
+const oneSpelling = (text) => text.normalize('NFC').replace(/\u0901/g, '\u0902').replace(/\u093c/g, '');
+
 export const wordsOf = (text) =>
-  text.normalize('NFC').toLowerCase().replace(/(\p{L})\1{2,}/gu, '$1$1').match(/[\p{L}\p{M}]+|\d+/gu) ?? [];
+  oneSpelling(text).toLowerCase().replace(/(\p{L})\1{2,}/gu, '$1$1').match(/[\p{L}\p{M}]+|\d+/gu) ?? [];
 
 function slot(text) {
   let h = 2166136261;

@@ -1,6 +1,8 @@
 // First-aid guides Aura uses. Each one is based mainly on the page in "source" and made
 // suitable for India (112 and 108 for emergencies). No medicine doses, except where the
 // source gives one for an emergency. They have not been checked by a doctor yet.
+import { hindi } from './guides.hi.js';
+
 const NHS = 'https://www.nhs.uk/conditions/';
 const NHS_S = 'https://www.nhs.uk/symptoms/';
 const SJA = 'https://www.sja.org.uk/first-aid-advice/';
@@ -239,7 +241,16 @@ export const guides = [
 
 export const guideById = Object.fromEntries(guides.map((g) => [g.id, g]));
 
+const HEADINGS = {
+  en: ['Do this now', 'Avoid', 'Get medical help if'],
+  hi: ['अभी यह करें', 'सावधानी', 'डॉक्टर की मदद कब लें'],
+};
 const list = (items) => items.map((item) => `- ${item}`).join('\n');
 
-export const guideText = (g) =>
-  `**${g.title}**\n\n**Do this now**\n${g.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\n**Avoid**\n${list(g.avoid)}\n\n**Get medical help if**\n${list(g.help)}`;
+export const guideTitle = (g, language) => (language === 'hi' ? hindi[g.id][0] : g.title);
+
+export function guideText(g, language = 'en') {
+  const [title, steps, avoid, help] = language === 'hi' ? hindi[g.id] : [g.title, g.steps, g.avoid, g.help];
+  const [now, never, when] = HEADINGS[language];
+  return `**${title}**\n\n**${now}**\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\n**${never}**\n${list(avoid)}\n\n**${when}**\n${list(help)}`;
+}

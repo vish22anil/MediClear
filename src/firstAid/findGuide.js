@@ -1,7 +1,8 @@
 // Picks the first-aid guide that fits a question. It runs without the internet.
 import model from './model.js';
 import { SIZE, features, wordsOf } from './features.js';
-import { guideById, guideText, guides } from './guides.js';
+import { guideById, guideText, guideTitle, guides } from './guides.js';
+import { languageOf } from './language.js';
 
 const SURE = 0.6;
 const bytes = Int8Array.from(atob(model.weights), (c) => c.charCodeAt(0));
@@ -26,7 +27,7 @@ const NO_BREATH = /\b(?:not|isn'?t|stopped) breathing\b|no pulse|unconscious|not
 export function findGuide(text = '') {
   const plain = wordsOf(text).join(' ');
   if (!plain) return { guide: null, choices: [], firstAid: false };
-  const picked = guides.find((g) => wordsOf(g.title).join(' ') === plain);
+  const picked = guides.find((g) => [g.title, guideTitle(g, 'hi')].some((title) => wordsOf(title).join(' ') === plain));
   if (picked) return { guide: picked, choices: [], firstAid: true };
   if (CRISIS.test(text)) return { guide: guideById.crisis, choices: [], firstAid: true };
 
@@ -39,8 +40,13 @@ export function findGuide(text = '') {
   return { guide: null, choices: found.filter((f) => f.id !== 'none').slice(0, 3).map((f) => guideById[f.id]), firstAid: true };
 }
 
+export const IN_HINDI = 'हिंदी में दिखाएँ';
+// Asking for Hindi is not a new problem.
+const problemsIn = (questions) => questions.filter((q) => q !== IN_HINDI);
+
 // "What if it still hurts?" says nothing by itself, so the earlier messages are used too.
-export function guideForChat(questions) {
+export function guideForChat(all) {
+  const questions = problemsIn(all);
   const now = findGuide(questions.at(-1));
   if (now.guide || !now.firstAid) return now;
   for (const earlier of questions.slice(-5, -1).reverse()) {
@@ -50,29 +56,49 @@ export function guideForChat(questions) {
   return now;
 }
 
-const NO_AI = 'The AI is busy right now, so this is from my saved first-aid guides. If this is not your problem, tell me in other words.';
+// What Aura says around a saved guide when the AI cannot be reached.
+const SAY = {
+  en: {
+    noAi: 'The AI is busy right now, so this is from my saved first-aid guides. If this is not your problem, tell me in other words.',
+    followUp: 'I cannot answer that part properly until the AI is back. If it is getting worse, or you are worried, call a doctor or 108. Here is the guide again.',
+    newProblem: 'If this is a new problem, choose one below or tell me in other words.',
+    photo: 'I cannot look at photos right now because the AI is busy. Tell me in words what happened and where it hurts. If it is serious, call 112 or 108.',
+    unsure: 'I am not sure which problem this is, and I do not want to guess. Is it one of these? You can also tell me in other words. If it is serious, call 112 or 108.',
+    other: 'I can help with first aid, such as burns, cuts, bites, fever or stomach problems. Tell me what happened. For other questions, please try again in a few minutes, as the AI is busy right now.',
+  },
+  hi: {
+    noAi: 'AI अभी व्यस्त है, इसलिए यह जानकारी मेरी सेव की हुई फ़र्स्ट-एड गाइड से है। अगर आपकी समस्या यह नहीं है, तो दूसरे शब्दों में बताएँ।',
+    followUp: 'AI के वापस आने तक मैं इस बात का सही जवाब नहीं दे सकती। हालत बिगड़ रही हो या चिंता हो, तो डॉक्टर या 108 पर कॉल करें। गाइड फिर से यहाँ है।',
+    newProblem: 'अगर यह नई समस्या है, तो नीचे से चुनें या दूसरे शब्दों में बताएँ।',
+    photo: 'AI अभी व्यस्त है, इसलिए मैं फ़ोटो नहीं देख सकती। शब्दों में बताएँ कि क्या हुआ और दर्द कहाँ है। गंभीर हो तो 112 या 108 पर कॉल करें।',
+    unsure: 'मुझे पक्का नहीं पता कि यह कौन सी समस्या है, और मैं अंदाज़ा नहीं लगाना चाहती। क्या यह इनमें से कोई है? आप दूसरे शब्दों में भी बता सकते हैं। गंभीर हो तो 112 या 108 पर कॉल करें।',
+    other: 'मैं जलने, कटने, काटने, बुखार या पेट की समस्या जैसी चीज़ों में फ़र्स्ट-एड बता सकती हूँ। बताएँ क्या हुआ। दूसरे सवालों के लिए कुछ मिनट बाद कोशिश करें, AI अभी व्यस्त है।',
+  },
+};
 
-// The answer when the AI cannot be reached. It never guesses.
-export function answerWithoutAi(questions, hasPhoto = false) {
+// The answer when the AI cannot be reached. It never guesses. `siteLanguage` is the one
+// chosen on the website.
+export function answerWithoutAi(questions, hasPhoto = false, siteLanguage = 'en') {
+  const last = questions.at(-1) ?? '';
+  const typed = languageOf(last);
+  const language = last === IN_HINDI || typed === 'hi' || (siteLanguage === 'hi' && (typed === 'hinglish' || !last.trim())) ? 'hi' : 'en';
+  const say = SAY[language];
   const { guide, choices, firstAid, followUp } = guideForChat(questions);
+  // People who write Hinglish may not read English well, and some cannot read Hindi letters.
+  const hindiButton = language === 'en' && typed === 'hinglish' ? [IN_HINDI] : [];
+  const titles = (list) => list.map((c) => guideTitle(c, language));
+
   if (guide && !followUp) {
-    return { text: `${guideText(guide)}\n\n*${NO_AI}*`, source: guide.source };
+    return { text: `${guideText(guide, language)}\n\n*${say.noAi}*`, source: guide.source, choices: hindiButton };
   }
   if (guide) {
     return {
-      text: `I cannot answer that part properly until the AI is back. If it is getting worse, or you are worried, call a doctor or 108. Here is the guide again.\n\n${guideText(guide)}\n\nIf this is a new problem, choose one below or tell me in other words.`,
+      text: `${say.followUp}\n\n${guideText(guide, language)}\n\n${say.newProblem}`,
       source: guide.source,
-      choices: choices.filter((c) => c !== guide).map((c) => c.title),
+      choices: [...titles(choices.filter((c) => c !== guide)), ...hindiButton],
     };
   }
-  if (hasPhoto) {
-    return { text: 'I cannot look at photos right now because the AI is busy. Tell me in words what happened and where it hurts. If it is serious, call 112 or 108.' };
-  }
-  if (firstAid) {
-    return {
-      text: 'I am not sure which problem this is, and I do not want to guess. Is it one of these? You can also tell me in other words. If it is serious, call 112 or 108.',
-      choices: choices.map((c) => c.title),
-    };
-  }
-  return { text: 'I can help with first aid, such as burns, cuts, bites, fever or stomach problems. Tell me what happened. For other questions, please try again in a few minutes, as the AI is busy right now.' };
+  if (hasPhoto) return { text: say.photo };
+  if (firstAid) return { text: say.unsure, choices: titles(choices) };
+  return { text: say.other };
 }

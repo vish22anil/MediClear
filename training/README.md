@@ -66,10 +66,10 @@ It was trained on 3,164 questions in English, Hinglish and Hindi, and tested on 
 
 | On the 365 test questions | Result |
 | --- | --- |
-| Right guide first | 82.3% |
-| Right guide in the top 3 | 92.9% |
-| Right when it is sure (0.6 or more) | 95.3% |
+| Right guide first | 81.7% |
+| Right guide in the top 3 | 92.6% |
+| Right when it is sure (0.6 or more) | 94.5% |
 
 Train it with `node training/train-aura.mjs`, and add `final` for the test above.
 
-Limits: all the questions were written with AI, not by real patients, so real use may score lower. The guides follow public first-aid pages, mostly NHS, St John Ambulance and WHO, but no doctor has checked them yet. They are in English only when Gemini is not available.
+Limits: all the questions were written with AI, not by real patients, so real use may score lower. The guides follow public first-aid pages, mostly NHS, St John Ambulance and WHO, but no doctor has checked them yet. They are in English and Hindi. The Hindi was written with AI and also needs a check.

@@ -23,12 +23,12 @@ export const findNames = async (texts) =>
   (await post('/api/names', { texts }, { signal: AbortSignal.timeout(15_000) })).names;
 
 // The saved guides also work when there is no internet.
-export const askAura = async (messages) => {
+export const askAura = async (messages, language) => {
   const { answerWithoutAi } = await import('../firstAid/findGuide.js');
   try {
-    return await post('/api/chat', { messages }, { signal: AbortSignal.timeout(45_000) });
+    return await post('/api/chat', { messages, language }, { signal: AbortSignal.timeout(45_000) });
   } catch {
     const questions = messages.filter((m) => m.role === 'user').map((m) => m.text ?? '');
-    return answerWithoutAi(questions, Boolean(messages.at(-1)?.image));
+    return answerWithoutAi(questions, Boolean(messages.at(-1)?.image), language);
   }
 };

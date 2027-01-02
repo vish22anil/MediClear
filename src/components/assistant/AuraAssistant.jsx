@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, Mic, MicOff, Image as ImageIcon, Loader2, Edit3, Trash2, MapPin, Phone } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { askAura } from '../../api/mediclear';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { shrinkImage } from '../../utils/prepareFile';
 
 const EMERGENCY_NUMBERS = [
@@ -16,6 +17,7 @@ const GREETING = {
 };
 
 export function AuraAssistant() {
+  const { language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   
   const [messages, setMessages] = useState(() => {
@@ -74,6 +76,8 @@ export function AuraAssistant() {
       window.speechSynthesis.cancel();
       const cleanText = text.replace(/[*#]/g, '');
       const utterance = new SpeechSynthesisUtterance(cleanText);
+      // An English voice skips Hindi words.
+      if (/\p{Script=Devanagari}/u.test(cleanText)) utterance.lang = 'hi-IN';
       utterance.rate = 1.0;
       utterance.pitch = 1.0;
       window.speechSynthesis.speak(utterance);
@@ -128,7 +132,7 @@ export function AuraAssistant() {
 
     try {
       const history = messages.filter((msg) => !msg.local).map((msg) => ({ role: msg.role, text: msg.text }));
-      const { text, source, choices } = await askAura([...history, userMessage]);
+      const { text, source, choices } = await askAura([...history, userMessage], language);
       setMessages(prev => [...prev, { role: 'model', text, source, choices }]);
       speak(text);
     } catch (error) {

@@ -1,18 +1,15 @@
 import { guideText } from '../src/firstAid/guides.js';
+import { languageOf } from '../src/firstAid/language.js';
 
 // The guides are in English, so the AI sometimes forgot to answer in Hinglish.
-const HINGLISH = /\b(?:hai|hain|nahi|gaya|gayi|raha|rahi|mera|meri|mujhe|liya|kya|karu|karein|ne|ko|mein|dard|ho)\b/gi;
-export function languageOf(text = '') {
-  if (/\p{Script=Devanagari}/u.test(text)) return 'Hindi, in Hindi script';
-  return new Set(text.toLowerCase().match(HINGLISH)).size >= 2 ? 'Hinglish (Hindi in English letters)' : null;
-}
+const ANSWER_IN = { hi: 'Hindi, in Hindi script', hinglish: 'Hinglish (Hindi in English letters)' };
 
 export const getAuraSystemPrompt = ({ guide, choices = [] } = {}, question = '') => {
   const known = guide ? [guide] : choices;
   const guides = known.length
-    ? `\n\nFirst-aid guide${known.length > 1 ? 's that may fit. Use only the one that fits, or none' : ' for this problem'}:\n\n${known.map(guideText).join('\n\n---\n\n')}`
+    ? `\n\nFirst-aid guide${known.length > 1 ? 's that may fit. Use only the one that fits, or none' : ' for this problem'}:\n\n${known.map((g) => guideText(g)).join('\n\n---\n\n')}`
     : '';
-  const language = languageOf(question);
+  const language = ANSWER_IN[languageOf(question)];
   return `You are Aura, a first-aid helper for people in India.
 
 Rules:

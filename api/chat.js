@@ -2,6 +2,7 @@ import { ApiError, FAST_MODEL, MAIN_MODEL, askGemini } from '../server/gemini.js
 import { jsonRoute } from '../server/http.js';
 import { getAuraSystemPrompt } from '../server/auraPrompt.js';
 import { answerWithoutAi, guideForChat } from '../src/firstAid/findGuide.js';
+import { languageOf } from '../src/firstAid/language.js';
 
 const MAX_MESSAGES = 12;
 const MAX_LENGTH = 4_000;
@@ -34,7 +35,7 @@ function toContents(messages) {
   return contents;
 }
 
-export const POST = jsonRoute(async ({ messages }) => {
+export const POST = jsonRoute(async ({ messages, language }) => {
   const chat = Array.isArray(messages) ? messages : [];
   const contents = toContents(chat);
   if (contents.at(-1)?.role !== 'user') throw new ApiError(400, 'Please type a question first.');
@@ -42,18 +43,20 @@ export const POST = jsonRoute(async ({ messages }) => {
   const questions = chat.filter((m) => m?.role !== 'model').map((m) => String(m?.text ?? '').slice(0, MAX_LENGTH));
   const hasPhoto = Boolean(chat.at(-1)?.image);
   const found = guideForChat(questions);
+  const system = getAuraSystemPrompt(found, questions.at(-1));
   try {
     // The fast model goes first here. In an emergency there is no second try.
     const { text } = await askGemini({
-      system: getAuraSystemPrompt(found, questions.at(-1)),
+      system,
       contents,
       models: found.guide?.urgent ? [FAST_MODEL] : [FAST_MODEL, MAIN_MODEL],
       timeout: hasPhoto ? PATIENCE_WITH_PHOTO : PATIENCE,
     });
     const number = found.guide?.id === 'crisis' ? '14416' : '112 or 108';
-    const mustCall = ALWAYS_CALL.includes(found.guide?.id) && !found.followUp && !/112|108|14416/.test(text);
-    return { text: mustCall ? `**Call ${number} now.**\n\n${text}` : text, source: found.guide?.source };
+    const call = languageOf(questions.at(-1)) === 'hi' ? `अभी ${number.replace('or', 'या')} पर कॉल करें।` : `Call ${number} now.`;
+    const mustCall = ALWAYS_CALL.includes(found.guide?.id) && !found.followUp && !/112|108|14416|११२|१०८|१४४१६/.test(text);
+    return { text: mustCall ? `**${call}**\n\n${text}` : text, source: found.guide?.source };
   } catch {
-    return answerWithoutAi(questions, hasPhoto);
+    return answerWithoutAi(questions, hasPhoto, language);
   }
 });
