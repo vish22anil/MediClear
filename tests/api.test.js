@@ -51,6 +51,13 @@ describe('analyze', () => {
     expect(sentToGemini().systemInstruction.parts[0].text).toContain('Hindi');
   });
 
+  it('repairs a Hindi word with English letters in it', async () => {
+    geminiSays(JSON.stringify({ ...REPORT, simplified_summary: 'यह पर्cha बुखार के लिए है।' }));
+    const response = await send(analyze, { text: 'Tab Dolo 650', language: 'hi' });
+    expect((await response.json()).simplified_summary).toBe('यह पर्चा बुखार के लिए है।');
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('sends the key in a header, never in the address or the reply', async () => {
     geminiSays(JSON.stringify(REPORT));
     const response = await send(analyze, { text: 'Hb 9.1' });
