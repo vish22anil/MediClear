@@ -52,10 +52,46 @@ describe('analyze', () => {
   });
 
   it('repairs a Hindi word with English letters in it', async () => {
-    geminiSays(JSON.stringify({ ...REPORT, simplified_summary: 'यह पर्cha बुखार के लिए है।' }));
+    geminiSays(JSON.stringify({
+      ...REPORT,
+      simplified_summary: 'यह पर्cha बुखार के लिए है।',
+      key_findings: [{ finding: 'Fever', explanation: 'बुखार है।', status: 'attention' }],
+      recommendations: ['पानी पिएं।'],
+    }));
     const response = await send(analyze, { text: 'Tab Dolo 650', language: 'hi' });
     expect((await response.json()).simplified_summary).toBe('यह पर्चा बुखार के लिए है।');
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  describe('when the AI writes Hindi in English letters', () => {
+    const hindi = (summary) => ({
+      ...REPORT,
+      simplified_summary: summary,
+      key_findings: [{ finding: 'Fever', explanation: 'बुखार है।', status: 'attention' }],
+      recommendations: ['पानी पिएं।'],
+    });
+    const reply = (report) => async () =>
+      Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(report) }] } }] });
+    const ask = async () => (await send(analyze, { text: 'Tab Dolo 650', language: 'hi' })).json();
+
+    it('asks once more and uses the proper answer', async () => {
+      fetch.mockImplementationOnce(reply(hindi('yeh bukhar ka parcha hai')));
+      fetch.mockImplementationOnce(reply(hindi('यह बुखार का पर्चा है।')));
+      expect((await ask()).simplified_summary).toBe('यह बुखार का पर्चा है।');
+      expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps the first answer when the second try fails', async () => {
+      fetch.mockImplementationOnce(reply(hindi('yeh bukhar ka parcha hai')));
+      fetch.mockImplementationOnce(async () => Response.json({ error: {} }, { status: 503 }));
+      expect((await ask()).simplified_summary).toBe('yeh bukhar ka parcha hai');
+    });
+
+    it('asks only once when the first answer is good', async () => {
+      fetch.mockImplementation(reply(hindi('यह बुखार का पर्चा है।')));
+      await ask();
+      expect(fetch).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('sends the key in a header, never in the address or the reply', async () => {

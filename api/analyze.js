@@ -1,12 +1,12 @@
 import { ApiError, FAST_MODEL, MAIN_MODEL, askGemini } from '../server/gemini.js';
 import { jsonRoute } from '../server/http.js';
-import { fixMixedWords } from '../server/mixedWords.js';
+import { fixMixedWords, inOwnScript } from '../server/mixedWords.js';
 import { LANGUAGES, REPORT_SCHEMA, buildReportPrompt } from '../server/reportPrompt.js';
 
 const FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 const MAX_TEXT = 50_000;
-// Repairing a word can take 27 seconds, and Vercel stops everything after 60.
-const TIME_LEFT_FOR_REPAIR = 25_000;
+// One more question can take 27 seconds, and Vercel stops everything after 60.
+const LATEST_EXTRA_QUESTION = 25_000;
 
 function readDocument({ text, file }) {
   if (file) {
@@ -22,17 +22,7 @@ function readDocument({ text, file }) {
   return { text };
 }
 
-export const POST = jsonRoute(async (body) => {
-  const started = Date.now();
-  const language = Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en';
-  const { text: answer, model } = await askGemini({
-    system: buildReportPrompt(LANGUAGES[language]),
-    contents: [{ role: 'user', parts: [readDocument(body)] }],
-    schema: REPORT_SCHEMA,
-    // Photos can have difficult handwriting. Typed text is easy, so speed comes first.
-    models: body.file ? [MAIN_MODEL, FAST_MODEL] : [FAST_MODEL, MAIN_MODEL],
-  });
-
+function readAnswer(answer) {
   let report;
   try {
     report = JSON.parse(answer);
@@ -47,7 +37,31 @@ export const POST = jsonRoute(async (body) => {
   ) {
     throw new ApiError(502, 'The AI answer was incomplete. Please try again.');
   }
-  const mayAsk = Date.now() - started < TIME_LEFT_FOR_REPAIR;
-  const fixed = await fixMixedWords(report, language, LANGUAGES[language], mayAsk);
+  return report;
+}
+
+export const POST = jsonRoute(async (body) => {
+  const started = Date.now();
+  const language = Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en';
+  const hasTime = () => Date.now() - started < LATEST_EXTRA_QUESTION;
+  const question = {
+    system: buildReportPrompt(LANGUAGES[language]),
+    contents: [{ role: 'user', parts: [readDocument(body)] }],
+    schema: REPORT_SCHEMA,
+    // Photos can have difficult handwriting. Typed text is easy, so speed comes first.
+    models: body.file ? [MAIN_MODEL, FAST_MODEL] : [FAST_MODEL, MAIN_MODEL],
+  };
+  const { text: answer, model } = await askGemini(question);
+  let report = readAnswer(answer);
+
+  if (!inOwnScript(report, language) && hasTime()) {
+    try {
+      const again = readAnswer((await askGemini({ ...question, models: [model] })).text);
+      if (inOwnScript(again, language)) report = again;
+    } catch {
+      // The first answer is still better than none.
+    }
+  }
+  const fixed = await fixMixedWords(report, language, LANGUAGES[language], hasTime());
   return { ...fixed, language, model };
 });

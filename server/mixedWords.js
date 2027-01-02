@@ -33,6 +33,19 @@ const mapText = (report, change) => ({
   recommendations: report.recommendations.map(change),
 });
 
+// Is every explanation in the local script? Sometimes the AI writes "yeh dawai" for "यह दवाई".
+export function inOwnScript(report, language) {
+  const script = SCRIPTS[language];
+  if (!script) return true;
+  const local = new RegExp(`\\p{Script=${script}}`, 'u');
+  return [
+    report.simplified_summary,
+    ...report.key_terms.map((t) => t.simple_explanation),
+    ...report.key_findings.map((f) => f.explanation),
+    ...report.recommendations,
+  ].every((text) => !text || local.test(text));
+}
+
 async function askSpelling(words, languageName) {
   const { text } = await askGemini({
     system: `Each ${languageName} word below has English letters mixed in by mistake. Give the same word spelled only in ${languageName} script. Do not change its meaning.`,
