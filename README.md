@@ -34,7 +34,7 @@ All the reports in these pictures are made up.
 - **Explains in 10 languages:** English, Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati and Punjabi.
 - **Shows what matters first.** Every finding is Normal, Needs attention or Urgent.
 - **Does not guess.** If a medicine name is hard to read, it says so and sends you to your pharmacist.
-- **Has Aura, a first-aid chat.** You can type, speak or send a photo.
+- **Has Aura, a first-aid chat.** You can type, speak or send a photo. It has 70 saved first-aid guides, so it still gives real steps when the AI is busy.
 - **Is easy to use.** It can read the summary aloud, make the text bigger, switch to dark mode and save a PDF.
 
 <p align="center"><img src="docs/screenshots/phone-dark.jpg" width="280" alt="MediClear on a phone in dark mode"></p>

@@ -16,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-async function askModel(model, key, body) {
+async function askModel(model, key, body, timeout) {
   let response;
   let data;
   try {
@@ -26,7 +26,7 @@ async function askModel(model, key, body) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeout),
       }
     );
     data = await response.json();
@@ -59,7 +59,7 @@ async function askModel(model, key, body) {
   return text;
 }
 
-export async function askGemini({ system, contents, schema, models = [MAIN_MODEL, FAST_MODEL] }) {
+export async function askGemini({ system, contents, schema, models = [MAIN_MODEL, FAST_MODEL], timeout = TIMEOUT_MS }) {
   const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) throw new ApiError(503, 'The AI is not set up yet. Please try again later.', 'NO_KEY');
 
@@ -71,7 +71,7 @@ export async function askGemini({ system, contents, schema, models = [MAIN_MODEL
   let failure;
   for (const model of models) {
     try {
-      return { text: await askModel(model, key, body), model };
+      return { text: await askModel(model, key, body, timeout), model };
     } catch (error) {
       failure = error;
       // A refused key is refused for every model.

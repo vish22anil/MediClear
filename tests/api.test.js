@@ -200,7 +200,7 @@ describe('chat', () => {
         { role: 'user', text: 'It is bleeding' },
       ],
     });
-    expect(await response.json()).toEqual({ text: 'Press firmly with a clean cloth.' });
+    expect((await response.json()).text).toBe('Press firmly with a clean cloth.');
     expect(sentToGemini().contents).toEqual([
       { role: 'user', parts: [{ text: 'I cut my hand' }, { text: 'It is bleeding' }] },
     ]);

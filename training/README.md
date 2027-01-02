@@ -57,3 +57,19 @@ python pipelines/inference_wrapper.py "Aspirin can cause stomach bleeding."
 
 - BC5CDR: Li et al., 2016, *BioCreative V CDR task corpus*, [sentence version by T-NER](https://huggingface.co/datasets/tner/bc5cdr)
 - BioBERT: Lee et al., 2020, [dmis-lab/biobert-base-cased-v1.2](https://huggingface.co/dmis-lab/biobert-base-cased-v1.2)
+
+## The small model behind Aura
+
+Aura has 70 saved first-aid guides in `src/firstAid/guides.js`. A small model picks the guide that fits a question, so Aura can still help when Gemini is busy or there is no internet.
+
+It was trained on 3,164 questions in English, Hinglish and Hindi, and tested on 365 others that were kept aside.
+
+| On the 365 test questions | Result |
+| --- | --- |
+| Right guide first | 82.3% |
+| Right guide in the top 3 | 92.9% |
+| Right when it is sure (0.6 or more) | 95.3% |
+
+Train it with `node training/train-aura.mjs`, and add `final` for the test above.
+
+Limits: all the questions were written with AI, not by real patients, so real use may score lower. The guides follow public first-aid pages, mostly NHS, St John Ambulance and WHO, but no doctor has checked them yet. They are in English only when Gemini is not available.

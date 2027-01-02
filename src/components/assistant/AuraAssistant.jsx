@@ -9,6 +9,12 @@ const EMERGENCY_NUMBERS = [
   { name: 'Ambulance', phone: '108' },
 ];
 
+const GREETING = {
+  role: 'model',
+  local: true,
+  text: "Hi, I'm Aura. Are you or someone else experiencing a health issue? Tell me or show me a photo, and I'll give you immediate advice on what to do right now.",
+};
+
 export function AuraAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   
@@ -19,11 +25,7 @@ export function AuraAssistant() {
         return JSON.parse(saved);
       } catch (e) {}
     }
-    return [{ 
-      role: 'model', 
-      local: true,
-      text: "Hi, I'm Aura. Are you or someone else experiencing a health issue? Tell me or show me a photo, and I'll give you immediate advice on what to do right now." 
-    }];
+    return [GREETING];
   });
 
   const [inputText, setInputText] = useState('');
@@ -56,7 +58,10 @@ export function AuraAssistant() {
     return () => window.removeEventListener('open-aura', handleOpen);
   }, []);
 
-  // Chat history manually managed with the messages state
+  // Loads the saved guides early, so they are ready if the internet drops.
+  useEffect(() => {
+    if (isOpen) import('../../firstAid/findGuide.js').catch(() => {});
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -103,14 +108,18 @@ export function AuraAssistant() {
     deleteMessagePair(idx);
   };
 
-  const handleSend = async () => {
-    if (!inputText.trim() && !selectedImage) return;
-    const textToSend = inputText;
-    const imageToSend = selectedImage;
+  const startAgain = () => {
+    window.speechSynthesis?.cancel();
+    setMessages([GREETING]);
+  };
+
+  const handleSend = async (choice) => {
+    const textToSend = typeof choice === 'string' ? choice : inputText;
+    const imageToSend = typeof choice === 'string' ? null : selectedImage;
+    if (isLoading || (!textToSend.trim() && !imageToSend)) return;
     const userMessage = { role: 'user', text: textToSend, image: imageToSend };
-    
+
     setMessages(prev => [...prev, userMessage]);
-    
     setInputText('');
     setSelectedImage(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -119,14 +128,12 @@ export function AuraAssistant() {
 
     try {
       const history = messages.filter((msg) => !msg.local).map((msg) => ({ role: msg.role, text: msg.text }));
-      const responseText = await askAura([...history, userMessage]);
-      
-      setMessages(prev => [...prev, { role: 'model', text: responseText }]);
-      speak(responseText); 
+      const { text, source, choices } = await askAura([...history, userMessage]);
+      setMessages(prev => [...prev, { role: 'model', text, source, choices }]);
+      speak(text);
     } catch (error) {
-      console.error("Aura Chat Error:", error);
-      const fallbackAdvice = "Here are some general immediate tips while you wait for professional help:\n- **Stay calm** and get into a safe, comfortable resting position.\n- **For a wound**: Apply steady pressure with a clean cloth to stop bleeding.\n- **For a fever**: Stay hydrated and place a cool, damp compress on your forehead.\n\n*(Note: I'm having trouble connecting to AI services right now. If this is a severe emergency, please seek professional emergency medical services immediately.)*";
-      setMessages(prev => [...prev, { role: 'model', local: true, text: fallbackAdvice }]);
+      console.error('Aura Chat Error:', error);
+      setMessages(prev => [...prev, { role: 'model', local: true, text: 'I could not load an answer. If this is serious, call **112** or **108** now. Otherwise, check your internet and send it again.' }]);
     } finally {
       setIsLoading(false);
     }
@@ -188,7 +195,12 @@ export function AuraAssistant() {
               <p className="text-xs text-muted-foreground">Immediate First-Aid & Care</p>
             </div>
           </div>
-          <button onClick={() => { setIsOpen(false); window.speechSynthesis.cancel(); }} className="p-2 text-muted-foreground hover:bg-muted rounded-full">
+          {messages.length > 1 && (
+            <button onClick={startAgain} disabled={isLoading} className="ml-auto mr-2 px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted rounded-full disabled:opacity-50">
+              New problem
+            </button>
+          )}
+          <button aria-label="Close Aura" onClick={() => { setIsOpen(false); window.speechSynthesis.cancel(); }} className="p-2 text-muted-foreground hover:bg-muted rounded-full">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -216,6 +228,20 @@ export function AuraAssistant() {
                 <ReactMarkdown className="text-sm leading-relaxed space-y-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5">
                   {msg.text}
                 </ReactMarkdown>
+                {msg.choices?.length > 0 && (
+                  <div className="mt-3 flex flex-col items-start gap-2">
+                    {msg.choices.map((choice) => (
+                      <button key={choice} onClick={() => handleSend(choice)} disabled={isLoading || idx !== messages.length - 1} className="text-left text-sm px-3 py-2 rounded-lg border border-primary/40 bg-card hover:bg-primary/10 disabled:opacity-50">
+                        {choice}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {msg.source && (
+                  <a href={msg.source} target="_blank" rel="noopener noreferrer" className="mt-3 block text-xs text-primary underline">
+                    Read more: {new URL(msg.source).hostname.replace('www.', '')}
+                  </a>
+                )}
               </div>
             </div>
           ))}
